@@ -4,6 +4,7 @@ A running list of what's planned and what has shipped. Add ideas under "Up next"
 
 ## Up next
 
+- Linux / Chromebook version: built and working on the `linux-build` branch (.deb for Intel/AMD and ARM, with update support). Not released yet because nobody needs it right now.
 - Import plays from Amusement Connect reports (waiting on a sample Game Revenue export), matching each game or swiper number to a machine.
 - Prize lockers: track which prize is in each box.
 - Tickets out for video and redemption games.
