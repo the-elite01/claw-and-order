@@ -6,7 +6,8 @@ Inventory management and machine tracking for claw and crane machines. Monitor p
 
 - Products: total on hand, how many are in storage, how many are in machines, and which machine holds how many.
 - Machines: type (single crane, giant crane, prize locker, video game), price per play, and one or more swiper numbers. Load prizes, pull them back, record wins, count a machine, and record plays per swiper.
-- Each machine shows plays, money made and wins for today, this week and all time.
+- Each machine shows plays, money made and wins for today, this week and all time (or since its last reset).
+- Multiple locations, each with its own machines, storage and stats, plus an All locations view.
 - Activity log of every change.
 - Data stays on the PC in `%APPDATA%\Crane Inventory\inventory.json` (the folder keeps its original name), with a daily backup in the `backups` folder next to it. File menu: Back up, Restore, Open data folder.
 - Checks this repo's latest GitHub release on launch (and from Help > Check for updates) and offers to install a newer version.

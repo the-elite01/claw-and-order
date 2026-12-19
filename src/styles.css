@@ -87,3 +87,15 @@ table.perf tbody th{color:var(--mute);font-weight:500;font-size:13px}
 table.perf thead th{border-bottom:2px solid var(--line);font-size:12px}
 .ppw{margin-top:6px}
 .hint{font-size:13px;color:var(--mute);margin-top:4px}
+
+.locbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
+.locbar label{font-size:14px;opacity:.85}
+.locbar select{width:auto;min-width:200px;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)}
+.locbar select option{color:#14202e;background:#fff}
+button.b.lb{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25);min-height:44px}
+h3.grp{font-size:22px;margin:22px 0 12px}
+h3.grp:first-child{margin-top:0}
+.chip.st{background:var(--hd)}
+.cfb{padding:22px}
+.cfb p{margin:0;color:var(--mute)}
+button.b.warn{background:var(--redk);color:#fff}

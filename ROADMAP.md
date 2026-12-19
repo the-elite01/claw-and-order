@@ -10,6 +10,14 @@ A running list of what's planned and what has shipped. Add ideas under "Up next"
 - Restock list: what to buy, based on low storage and what machines use.
 - Prize cost per play: money made vs. cost of prizes won, per machine.
 
+## 1.3.0
+
+- Multiple locations: pick a location at the top to see only its machines, storage, stats and activity, or pick All locations to see everything with machines grouped by location. Add, rename and delete locations, and move stock between them. Existing data goes into "Main location".
+- Reset a machine for a new month or a new prize: plays, money made and wins go back to 0. You can also return the prizes inside to storage or write them off. Past numbers stay in the Activity log.
+- "Are you sure?" check before pulling prizes, recording wins, saving a count that removes prizes, resetting, and deleting.
+- Low-storage warnings at one location only count products that location stocks.
+- The installer refreshes Windows' icon cache, so the new icon shows right away.
+
 ## 1.2.0
 
 - Renamed to Claw & Order, with a new icon. Updates 1.1.0 in place and keeps all data.

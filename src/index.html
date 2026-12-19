@@ -17,6 +17,12 @@
         <div><h1>Claw &amp; Order</h1><div class="tag">Inventory &amp; store management</div></div>
       </div>
     </div>
+    <div class="locbar">
+      <label for="locSel">Location</label>
+      <select id="locSel"></select>
+      <button class="b lb" id="editLoc">Edit location</button>
+      <button class="b lb" id="addLoc">Add location</button>
+    </div>
     <div class="stats" id="stats"></div>
     <nav role="tablist">
       <button role="tab" id="tab-stock" aria-selected="true">Stock</button>
@@ -27,7 +33,7 @@
 </header>
 <main class="wrap">
   <section id="v-stock">
-    <div class="bar"><h2>Products</h2><div class="btns"><button class="b" id="addProduct">Add product</button></div></div>
+    <div class="bar"><h2>Products</h2><div class="btns"><button class="b g hide" id="transfer">Move stock</button><button class="b" id="addProduct">Add product</button></div></div>
     <div id="products"></div>
   </section>
   <section id="v-machines" class="hide">
@@ -46,6 +52,12 @@
   <div class="err" id="dlgErr"></div>
   <div class="act"><button type="button" class="b g" id="dlgCancel">Cancel</button><button class="b" id="dlgOk">Save</button></div>
 </form></dialog>
+
+<dialog id="cf"><div class="cfb">
+  <h3 id="cfTitle"></h3>
+  <p id="cfText"></p>
+  <div class="act"><button type="button" class="b g" id="cfCancel">Cancel</button><button type="button" class="b warn" id="cfOk">Yes</button></div>
+</div></dialog>
 
 <script src="app.js"></script>
 </body>
