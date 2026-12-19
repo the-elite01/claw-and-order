@@ -1,0 +1,53 @@
+{
+  "name": "crane-inventory",
+  "version": "1.1.0",
+  "description": "Inventory tracker for crane machine prizes",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "bash scripts/build-win.sh"
+  },
+  "author": "cameron",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "resedit": "^3.1.1"
+  },
+  "productName": "Crane Inventory",
+  "build": {
+    "appId": "com.crane.inventory",
+    "productName": "Crane Inventory",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "build/icon.png",
+      "updater.js"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Crane Inventory",
+      "artifactName": "Crane-Inventory-Setup-${version}.exe"
+    }
+  },
+  "updates": {
+    "owner": "the-elite01",
+    "repo": "claw-and-order"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/the-elite01/claw-and-order.git"
+  }
+}
