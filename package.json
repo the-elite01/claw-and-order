@@ -1,7 +1,7 @@
 {
   "name": "crane-inventory",
-  "version": "1.1.0",
-  "description": "Inventory tracker for crane machine prizes",
+  "version": "1.2.0",
+  "description": "Claw & Order: inventory and store management for crane machines",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -14,10 +14,10 @@
     "electron-builder": "^26.18.0",
     "resedit": "^3.1.1"
   },
-  "productName": "Crane Inventory",
+  "productName": "Claw & Order",
   "build": {
     "appId": "com.crane.inventory",
-    "productName": "Crane Inventory",
+    "productName": "Claw & Order",
     "files": [
       "main.js",
       "preload.js",
@@ -38,9 +38,10 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Crane Inventory",
-      "artifactName": "Crane-Inventory-Setup-${version}.exe"
-    }
+      "shortcutName": "Claw & Order",
+      "artifactName": "Claw-and-Order-Setup-${version}.exe"
+    },
+    "executableName": "ClawAndOrder"
   },
   "updates": {
     "owner": "the-elite01",

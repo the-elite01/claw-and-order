@@ -1,0 +1,29 @@
+# Claw & Order roadmap
+
+A running list of what's planned and what has shipped. Add ideas under "Up next" as they come up.
+
+## Up next
+
+- Import plays from Amusement Connect reports (waiting on a sample Game Revenue export), matching each game or swiper number to a machine.
+- Prize lockers: track which prize is in each box.
+- Tickets out for video and redemption games.
+- Restock list: what to buy, based on low storage and what machines use.
+- Prize cost per play: money made vs. cost of prizes won, per machine.
+
+## 1.2.0
+
+- Renamed to Claw & Order, with a new icon. Updates 1.1.0 in place and keeps all data.
+- Machine types: single crane, giant crane, prize locker, video game, other.
+- Swiper numbers per machine. Machines with several swipers or player spots (like a 4-player Chibi) show every swiper on one line with its plays.
+- Price per play, Record plays (per swiper), and money made.
+- Each machine card shows plays, money made and wins for today, this week and all time, plus plays per win.
+- Header shows money made and wins this week.
+
+## 1.1.0
+
+- Checks GitHub Releases for updates on launch and from Help > Check for updates.
+
+## 1.0.0
+
+- Products with storage counts, machines with what's loaded, wins, machine counts and an activity log.
+- Data saved on the PC with daily backups; back up and restore from the File menu.

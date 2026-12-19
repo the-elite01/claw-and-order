@@ -1,18 +1,23 @@
-; Crane Inventory installer. Built with Linux makensis: see scripts/build-win.sh
+; Claw & Order installer. Built with Linux makensis: see scripts/build-win.sh
 Unicode true
 !include "MUI2.nsh"
 
 !ifndef VERSION
   !define VERSION "1.0.0"
 !endif
-!define APPNAME "Crane Inventory"
-!define EXENAME "Crane Inventory.exe"
+!define APPNAME "Claw & Order"
+!define EXENAME "ClawAndOrder.exe"
+; Names used by 1.0.0 and 1.1.0, cleaned up on upgrade.
+!define OLDNAME "Crane Inventory"
+!define OLDEXE "Crane Inventory.exe"
+; Keep these ids the same forever so every version updates the same install.
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\CraneInventory"
+!define REGKEY "Software\CraneInventory"
 
 Name "${APPNAME}"
-OutFile "..\dist\Crane-Inventory-Setup-${VERSION}.exe"
-InstallDir "$LOCALAPPDATA\Programs\${APPNAME}"
-InstallDirRegKey HKCU "Software\CraneInventory" "InstallDir"
+OutFile "..\dist\Claw-and-Order-Setup-${VERSION}.exe"
+InstallDir "$LOCALAPPDATA\Programs\Claw and Order"
+InstallDirRegKey HKCU "${REGKEY}" "InstallDir"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 ManifestDPIAware true
@@ -22,7 +27,7 @@ BrandingText "${APPNAME} ${VERSION}"
 !define MUI_UNICON "..\build\icon.ico"
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${EXENAME}"
-!define MUI_FINISHPAGE_RUN_TEXT "Open Crane Inventory now"
+!define MUI_FINISHPAGE_RUN_TEXT "Open Claw && Order now"
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
@@ -40,21 +45,27 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "LegalCopyright" ""
 
 Section "Install"
-  ; Close a running copy so files can be replaced on upgrade.
+  ; Close a running copy (new or old name) so files can be replaced.
   nsExec::Exec 'taskkill /F /IM "${EXENAME}"'
-  Sleep 500
+  nsExec::Exec 'taskkill /F /IM "${OLDEXE}"'
+  Sleep 800
   SetOutPath "$INSTDIR"
   RMDir /r "$INSTDIR\resources"
+  Delete "$INSTDIR\${OLDEXE}"
   File /r "..\dist\win-unpacked\*.*"
   File "..\build\icon.ico"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
+
+  ; Replace shortcuts from the old name.
+  Delete "$DESKTOP\${OLDNAME}.lnk"
+  RMDir /r "$SMPROGRAMS\${OLDNAME}"
 
   CreateShortCut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\${EXENAME}" "" "$INSTDIR\icon.ico"
   CreateDirectory "$SMPROGRAMS\${APPNAME}"
   CreateShortCut "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk" "$INSTDIR\${EXENAME}" "" "$INSTDIR\icon.ico"
   CreateShortCut "$SMPROGRAMS\${APPNAME}\Uninstall ${APPNAME}.lnk" "$INSTDIR\Uninstall.exe"
 
-  WriteRegStr HKCU "Software\CraneInventory" "InstallDir" "$INSTDIR"
+  WriteRegStr HKCU "${REGKEY}" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTKEY}" "DisplayName" "${APPNAME}"
   WriteRegStr HKCU "${UNINSTKEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${UNINSTKEY}" "DisplayIcon" "$INSTDIR\icon.ico"
@@ -71,7 +82,7 @@ Function .onInstSuccess
     Exec '"$INSTDIR\${EXENAME}"'
 FunctionEnd
 
-; Uninstalling removes the program only. Inventory data in %APPDATA%\crane-inventory is kept.
+; Uninstalling removes the program only. Inventory data in %APPDATA%\Crane Inventory is kept.
 Section "Uninstall"
   nsExec::Exec 'taskkill /F /IM "${EXENAME}"'
   Sleep 500
@@ -79,5 +90,5 @@ Section "Uninstall"
   RMDir /r "$SMPROGRAMS\${APPNAME}"
   RMDir /r "$INSTDIR"
   DeleteRegKey HKCU "${UNINSTKEY}"
-  DeleteRegKey HKCU "Software\CraneInventory"
+  DeleteRegKey HKCU "${REGKEY}"
 SectionEnd

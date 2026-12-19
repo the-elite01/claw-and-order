@@ -11,8 +11,8 @@ const [a, b, c] = version.split('.').map(Number);
 vi.setFileVersion(a, b, c, 0, 1033);
 vi.setProductVersion(a, b, c, 0, 1033);
 vi.setStringValues({ lang: 1033, codepage: 1200 }, {
-  ProductName: 'Crane Inventory', FileDescription: 'Crane Inventory', CompanyName: 'Crane Inventory',
-  OriginalFilename: 'Crane Inventory.exe', InternalName: 'Crane Inventory',
+  ProductName: 'Claw & Order', FileDescription: 'Claw & Order', CompanyName: 'Claw & Order',
+  OriginalFilename: 'ClawAndOrder.exe', InternalName: 'ClawAndOrder',
 });
 vi.outputToResourceEntries(res.entries);
 res.outputResource(exe);

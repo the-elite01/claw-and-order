@@ -20,7 +20,7 @@ function newer(a, b) { // true when version a is newer than b
 
 async function latestRelease() {
   const res = await net.fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/releases/latest`, {
-    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'CraneInventory-Updater' },
+    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'ClawAndOrder-Updater' },
   });
   if (res.status === 404) return null; // no releases yet
   if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
@@ -28,10 +28,10 @@ async function latestRelease() {
 }
 
 async function download(asset, win) {
-  const res = await net.fetch(asset.browser_download_url, { headers: { 'User-Agent': 'CraneInventory-Updater' } });
+  const res = await net.fetch(asset.browser_download_url, { headers: { 'User-Agent': 'ClawAndOrder-Updater' } });
   if (!res.ok) throw new Error(`Download failed (${res.status})`);
   const total = Number(res.headers.get('content-length')) || asset.size || 0;
-  const file = path.join(os.tmpdir(), `crane-inventory-update-${Date.now()}.exe`);
+  const file = path.join(os.tmpdir(), `claw-and-order-update-${Date.now()}.exe`);
   const out = fs.createWriteStream(file);
   const hash = crypto.createHash('sha256');
   let got = 0;
@@ -69,7 +69,7 @@ async function checkForUpdates({ manual = false } = {}) {
   const notes = String(rel.body || '').trim().slice(0, 800);
   const { response } = await dialog.showMessageBox(win, {
     type: 'info', buttons: ['Download and install', 'Later'], defaultId: 0, cancelId: 1,
-    message: `Version ${version} of Crane Inventory is available.`,
+    message: `Version ${version} of Claw & Order is available.`,
     detail: `You have version ${app.getVersion()}. Your inventory data is kept when you update.` + (notes ? `\n\nWhat's new:\n${notes}` : ''),
   });
   if (response !== 0) return;

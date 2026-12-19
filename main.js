@@ -4,6 +4,10 @@ const path = require('path');
 const { checkForUpdates, scheduleLaunchCheck } = require('./updater');
 
 let win;
+
+// Keep the data folder from earlier versions (named "Crane Inventory") so
+// renaming the app never loses anyone's inventory.
+app.setPath('userData', path.join(app.getPath('appData'), 'Crane Inventory'));
 const dataDir = () => app.getPath('userData');
 const dataFile = () => path.join(dataDir(), 'inventory.json');
 const backupDir = () => path.join(dataDir(), 'backups');
@@ -36,7 +40,7 @@ async function backupTo() {
   const d = new Date();
   const { canceled, filePath } = await dialog.showSaveDialog(win, {
     title: 'Save a backup of your inventory',
-    defaultPath: `crane-inventory-backup-${d.toISOString().slice(0, 10)}.json`,
+    defaultPath: `claw-and-order-backup-${d.toISOString().slice(0, 10)}.json`,
     filters: [{ name: 'Inventory backup', extensions: ['json'] }],
   });
   if (canceled || !filePath) return;
@@ -95,7 +99,7 @@ function buildMenu() {
 function createWindow() {
   win = new BrowserWindow({
     width: 1280, height: 860, minWidth: 420, minHeight: 500,
-    title: 'Crane Inventory',
+    title: 'Claw & Order',
     icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
