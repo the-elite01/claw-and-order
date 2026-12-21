@@ -78,15 +78,19 @@ async function restoreFrom() {
 }
 
 function buildMenu() {
+  const isMac = process.platform === 'darwin';
   Menu.setApplicationMenu(Menu.buildFromTemplate([
+    ...(isMac ? [{ role: 'appMenu' }] : []),
     { label: 'File', submenu: [
       { label: 'Back up to file…', click: backupTo },
       { label: 'Restore from backup…', click: restoreFrom },
       { type: 'separator' },
       { label: 'Open data folder', click: () => shell.openPath(dataDir()) },
       { type: 'separator' },
-      { role: 'quit', label: 'Exit' },
+      isMac ? { role: 'close' } : { role: 'quit', label: 'Exit' },
     ]},
+    // On a Mac, copy and paste shortcuts only work when there is an Edit menu.
+    ...(isMac ? [{ role: 'editMenu' }] : []),
     { label: 'View', submenu: [{ role: 'reload' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'resetZoom' }, { type: 'separator' }, { role: 'togglefullscreen' }] },
     { label: 'Help', submenu: [
       { label: 'Check for updates…', click: () => checkForUpdates({ manual: true }) },

@@ -1,12 +1,13 @@
 {
   "name": "crane-inventory",
-  "version": "1.3.1",
+  "version": "1.3.0",
   "description": "Claw & Order: inventory and store management for crane machines",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "dist:win": "bash scripts/build-win.sh",
-    "dist:linux": "electron-builder --linux deb --x64 --arm64"
+    "dist:linux": "electron-builder --linux deb --x64 --arm64 --publish never",
+    "dist:mac": "electron-builder --mac dmg --universal --publish never"
   },
   "author": {
     "name": "cameron",
@@ -76,6 +77,19 @@
         "libsecret-1-0",
         "libasound2 | libasound2t64"
       ]
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.business",
+      "identity": "-",
+      "hardenedRuntime": false
+    },
+    "dmg": {
+      "title": "Claw & Order ${version}",
+      "artifactName": "Claw-and-Order-${version}-mac.dmg"
     }
   },
   "updates": {

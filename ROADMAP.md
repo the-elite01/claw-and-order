@@ -4,12 +4,16 @@ A running list of what's planned and what has shipped. Add ideas under "Up next"
 
 ## Up next
 
-- Linux / Chromebook version: built and working on the `linux-build` branch (.deb for Intel/AMD and ARM, with update support). Not released yet because nobody needs it right now.
 - Import plays from Amusement Connect reports (waiting on a sample Game Revenue export), matching each game or swiper number to a machine.
 - Prize lockers: track which prize is in each box.
 - Tickets out for video and redemption games.
 - Restock list: what to buy, based on low storage and what machines use.
 - Prize cost per play: money made vs. cost of prizes won, per machine.
+
+## Ready for the next release
+
+- Mac version: one .dmg for Intel and Apple chips. It isn't signed with an Apple Developer account, so Macs warn the first time it opens (steps in the README). When there's an update, the app tells you and opens the download page.
+- Linux and Chromebook version: .deb files for Intel/AMD and ARM, with updates from inside the app.
 
 ## 1.3.0
 

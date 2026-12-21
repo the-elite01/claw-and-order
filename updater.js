@@ -27,9 +27,11 @@ async function latestRelease() {
   return res.json();
 }
 
-// Windows uses the Setup .exe; Linux (including Chromebooks) uses the .deb for this CPU.
+// Windows uses the Setup .exe, Macs the .dmg (one file for Intel and Apple chips),
+// and Linux (including Chromebooks) the .deb for this CPU.
 function assetForThisPC(a) {
   if (process.platform === 'win32') return /setup.*\.exe$/i.test(a.name);
+  if (process.platform === 'darwin') return /-mac\.dmg$/i.test(a.name);
   if (process.platform === 'linux') {
     const arch = process.arch === 'arm64' ? 'arm64' : process.arch === 'x64' ? 'amd64' : process.arch;
     return a.name.toLowerCase().endsWith(`-${arch}.deb`);
@@ -40,7 +42,7 @@ function assetForThisPC(a) {
 // Linux: try a quiet install (Chromebook Linux allows sudo without a password),
 // otherwise save the .deb to Downloads and show it so the person can open it.
 async function installDeb(file, version, win) {
-  const ok = await new Promise(res => execFile('sudo', ['-n', 'apt-get', 'install', '-y', '--allow-downgrades', file], { timeout: 300000 }, err => res(!err)));
+  const ok = await new Promise(res => execFile('sudo', ['-n', 'apt-get', 'install', '-y', file], { timeout: 300000 }, err => res(!err)));
   if (ok) {
     await dialog.showMessageBox(win, { message: `Version ${version} is installed.`, detail: 'Claw & Order will now restart.' });
     app.relaunch(); app.exit(0); return;
@@ -91,12 +93,16 @@ async function checkForUpdates({ manual = false } = {}) {
 
   const version = String(rel.tag_name).replace(/^v/i, '');
   const notes = String(rel.body || '').trim().slice(0, 800);
+  // The Mac app is not signed with an Apple Developer ID, so it can't safely replace
+  // itself. Send the person to the download page instead.
+  const isMac = process.platform === 'darwin';
   const { response } = await dialog.showMessageBox(win, {
-    type: 'info', buttons: ['Download and install', 'Later'], defaultId: 0, cancelId: 1,
+    type: 'info', buttons: [isMac ? 'Open download page' : 'Download and install', 'Later'], defaultId: 0, cancelId: 1,
     message: `Version ${version} of Claw & Order is available.`,
-    detail: `You have version ${app.getVersion()}. Your inventory data is kept when you update.` + (notes ? `\n\nWhat's new:\n${notes}` : ''),
+    detail: `You have version ${app.getVersion()}. Your inventory data is kept when you update.` + (isMac ? '\n\nDownload the .dmg, quit Claw & Order, then drag the new version into Applications and choose Replace.' : '') + (notes ? `\n\nWhat's new:\n${notes}` : ''),
   });
   if (response !== 0) return;
+  if (isMac) return shell.openExternal(rel.html_url);
   let file;
   try { file = await download(asset, win); } catch (e) {
     return dialog.showMessageBox(win, { type: 'error', message: 'The update could not be downloaded.', detail: e.message });
