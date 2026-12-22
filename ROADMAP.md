@@ -6,12 +6,13 @@ A running list of what's planned and what has shipped. Add ideas under "Up next"
 
 - Machine serial numbers: an optional serial number box when adding or editing a machine, next to the swiper numbers, for places that don't use swipers. One per machine, shown on the machine's card. A machine with a serial number and no swiper shows the serial number instead of "No swiper #". Machines already in the app keep working with it blank.
 - Add several machines at once: a "How many?" box when adding a machine, so 20 of the same claw machine is one action instead of 20. They share the type, price, location and spot, and get numbered names (Claw 1 to Claw 20) that can be changed later. Swiper and serial numbers differ per machine, so those are filled in as a list, one line per machine, or left blank for later.
+- Reset several machines at once: tick the machines to reset, or pick Reset all. Reset all covers the location picked at the top, or every machine when All locations is picked. It gives the same choices as resetting one machine (keep the prizes inside, return them to storage, or write them off), and the "Are you sure?" check says how many machines will be reset.
+- Prize locker boxes: for machines with the prize locker type, set the box numbers and pick which prize is in each box. The machine's card lists each box with its prize and shows which boxes are empty. Still to decide: whether a box can hold more than one prize.
 - Updates from the public downloads repo: this repo is now private, so the app will look for new versions in the-elite01/claw-and-order-downloads, which holds only the installers. The Mac download page and the README's download link move there too. To publish this version:
   1. Put the release, with the same version tag and files, in both repos.
   2. Make this repo public for a while, so copies on 1.3.0 and older can find the update.
   3. Make it private again. Any copy that hasn't updated by then needs the new version installed by hand from the downloads repo.
 - Import plays from Amusement Connect reports (waiting on a sample Game Revenue export), matching each game or swiper number to a machine.
-- Prize lockers: track which prize is in each box.
 - Tickets out for video and redemption games.
 - Restock list: what to buy, based on low storage and what machines use.
 - Prize cost per play: money made vs. cost of prizes won, per machine.
