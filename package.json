@@ -79,6 +79,7 @@
       ]
     },
     "mac": {
+      "executableName": "Claw & Order",
       "target": [
         "dmg"
       ],
