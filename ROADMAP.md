@@ -4,16 +4,12 @@ A running list of what's planned and what has shipped. Add ideas under "Up next"
 
 ## Up next
 
+- Machine serial numbers: an optional serial number box when adding or editing a machine, next to the swiper numbers, for places that don't use swipers. One per machine, shown on the machine's card. A machine with a serial number and no swiper shows the serial number instead of "No swiper #". Machines already in the app keep working with it blank.
 - Import plays from Amusement Connect reports (waiting on a sample Game Revenue export), matching each game or swiper number to a machine.
 - Prize lockers: track which prize is in each box.
 - Tickets out for video and redemption games.
 - Restock list: what to buy, based on low storage and what machines use.
 - Prize cost per play: money made vs. cost of prizes won, per machine.
-
-## Ready for the next release
-
-- Mac version: one .dmg for Intel and Apple chips. It isn't signed with an Apple Developer account, so Macs warn the first time it opens (steps in the README). When there's an update, the app tells you and opens the download page.
-- Linux and Chromebook version: .deb files for Intel/AMD and ARM, with updates from inside the app.
 
 ## 1.3.0
 
@@ -22,6 +18,8 @@ A running list of what's planned and what has shipped. Add ideas under "Up next"
 - "Are you sure?" check before pulling prizes, recording wins, saving a count that removes prizes, resetting, and deleting.
 - Low-storage warnings at one location only count products that location stocks.
 - The installer refreshes Windows' icon cache, so the new icon shows right away.
+- Mac version: one .dmg for Intel and Apple chips. It isn't signed with an Apple Developer account, so Macs warn the first time it opens (steps in the README). When there's an update, the app tells you and opens the download page.
+- Linux and Chromebook version: .deb files for Intel/AMD and ARM, with updates from inside the app.
 
 ## 1.2.0
 
