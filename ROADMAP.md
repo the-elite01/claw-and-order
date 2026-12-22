@@ -1,6 +1,6 @@
 # Claw & Order roadmap
 
-A running list of what's planned and what has shipped. Add ideas under "Up next" as they come up.
+A running list of what's planned and what has shipped. "Up next" is the next version.
 
 ## Up next
 
@@ -8,14 +8,22 @@ A running list of what's planned and what has shipped. Add ideas under "Up next"
 - Add several machines at once: a "How many?" box when adding a machine, so 20 of the same claw machine is one action instead of 20. They share the type, price, location and spot, and get numbered names (Claw 1 to Claw 20) that can be changed later. Swiper and serial numbers differ per machine, so those are filled in as a list, one line per machine, or left blank for later.
 - Reset several machines at once: tick the machines to reset, or pick Reset all. Reset all covers the location picked at the top, or every machine when All locations is picked. It gives the same choices as resetting one machine (keep the prizes inside, return them to storage, or write them off), and the "Are you sure?" check says how many machines will be reset.
 - Prize locker boxes: for machines with the prize locker type, set the box numbers, pick a size for each box (small, medium or large), and pick what's inside. A small box holds one prize; medium and large boxes can hold one or several. The machine's card lists each box with its size and prizes and shows which boxes are empty.
+- Profit per machine: money made minus the cost of the prizes won, on each machine's card for the same time periods as money made. If a prize that was won has no cost filled in, the card says so instead of showing a profit that's too high.
+- Search and filters: find machines by name, serial number or swiper number, and filter by type.
 - Updates from the public downloads repo: this repo is now private, so the app will look for new versions in the-elite01/claw-and-order-downloads, which holds only the installers. The Mac download page and the README's download link move there too. To publish this version:
   1. Put the release, with the same version tag and files, in both repos.
   2. Make this repo public for a while, so copies on 1.3.0 and older can find the update.
   3. Make it private again. Any copy that hasn't updated by then needs the new version installed by hand from the downloads repo.
+
+## The version after
+
+- Monthly report: save plays, money made, wins and prize costs per machine to a spreadsheet. The app offers to save one before a reset, including Reset all.
+- Restock list: one printable page of what's running low in storage, and which machines or locker boxes need filling.
+
+## Later, no version picked yet
+
 - Import plays from Amusement Connect reports (waiting on a sample Game Revenue export), matching each game or swiper number to a machine.
 - Tickets out for video and redemption games.
-- Restock list: what to buy, based on low storage and what machines use.
-- Prize cost per play: money made vs. cost of prizes won, per machine.
 
 ## 1.3.0
 
