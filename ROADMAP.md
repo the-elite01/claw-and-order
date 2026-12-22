@@ -10,6 +10,7 @@ A running list of what's planned and what has shipped. "Up next" is the next ver
 - Prize locker boxes: for machines with the prize locker type, set the box numbers, pick a size for each box (small, medium or large), and pick what's inside. A small box holds one prize; medium and large boxes can hold one or several. The machine's card lists each box with its size and prizes and shows which boxes are empty.
 - Profit per machine: money made minus the cost of the prizes won, on each machine's card for the same time periods as money made. If a prize that was won has no cost filled in, the card says so instead of showing a profit that's too high.
 - Search and filters: find machines by name, serial number or swiper number, and filter by type.
+- Repair log: mark a machine as out of order, with a note and the date, and mark it fixed when it's working again. The machine's card shows when it's out of order, and each machine keeps its list of past repairs, which a reset doesn't clear.
 - Updates from the public downloads repo: this repo is now private, so the app will look for new versions in the-elite01/claw-and-order-downloads, which holds only the installers. The Mac download page and the README's download link move there too. To publish this version:
   1. Put the release, with the same version tag and files, in both repos.
   2. Make this repo public for a while, so copies on 1.3.0 and older can find the update.
@@ -24,6 +25,15 @@ A running list of what's planned and what has shipped. "Up next" is the next ver
 
 - Import plays from Amusement Connect reports (waiting on a sample Game Revenue export), matching each game or swiper number to a machine.
 - Tickets out for video and redemption games.
+
+## Ideas for future updates
+
+Saved for later; none of these are planned for a version yet.
+
+- Payout alerts: set a target for each machine, like one win every 15 plays, and flag any that pay out too much or too little.
+- Best prizes: show which prizes get the most plays and make the most money, to help decide what to reorder.
+- Phone version: count and refill while standing at the machine, and scan a QR sticker to open it. Needs logins and syncing first.
+- Staff accounts: employees record refills and wins, and the owner sees who did what. Needs logins and syncing first.
 
 ## 1.3.0
 
