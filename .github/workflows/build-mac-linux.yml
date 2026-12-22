@@ -1,0 +1,60 @@
+# Builds the Mac .dmg and Linux .deb files. It only runs when someone clicks
+# "Run workflow" on the Actions tab, and it does not publish anything:
+# download the files from the run's page and attach them to the release by hand.
+name: Build Mac and Linux
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run dist:mac
+      - name: Check the app inside the .dmg
+        run: |
+          hdiutil attach dist/*.dmg -mountpoint /tmp/dmg -nobrowse
+          cp -R "/tmp/dmg/Claw & Order.app" /tmp/
+          hdiutil detach /tmp/dmg
+          app="/tmp/Claw & Order.app"
+          codesign --verify --deep --strict "$app"
+          bin="$app/Contents/MacOS/$(defaults read "$app/Contents/Info" CFBundleExecutable)"
+          lipo "$bin" -verify_arch x86_64 arm64
+          "$bin" & pid=$!
+          sleep 15
+          kill -0 $pid   # fails if the app crashed on launch
+          kill $pid
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mac
+          path: dist/*.dmg
+          if-no-files-found: error
+
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run dist:linux
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: dist/*.deb
+          if-no-files-found: error

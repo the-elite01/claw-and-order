@@ -10,6 +10,11 @@ A running list of what's planned and what has shipped. Add ideas under "Up next"
 - Restock list: what to buy, based on low storage and what machines use.
 - Prize cost per play: money made vs. cost of prizes won, per machine.
 
+## Ready for the next release
+
+- Mac version: one .dmg for Intel and Apple chips. It isn't signed with an Apple Developer account, so Macs warn the first time it opens (steps in the README). When there's an update, the app tells you and opens the download page.
+- Linux and Chromebook version: .deb files for Intel/AMD and ARM, with updates from inside the app.
+
 ## 1.3.0
 
 - Multiple locations: pick a location at the top to see only its machines, storage, stats and activity, or pick All locations to see everything with machines grouped by location. Add, rename and delete locations, and move stock between them. Existing data goes into "Main location".

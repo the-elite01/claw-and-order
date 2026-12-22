@@ -5,9 +5,14 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dist:win": "bash scripts/build-win.sh"
+    "dist:win": "bash scripts/build-win.sh",
+    "dist:linux": "electron-builder --linux deb --x64 --arm64 --publish never",
+    "dist:mac": "electron-builder --mac dmg --universal --publish never"
   },
-  "author": "cameron",
+  "author": {
+    "name": "cameron",
+    "email": "noreply@users.noreply.github.com"
+  },
   "license": "UNLICENSED",
   "devDependencies": {
     "electron": "^45.8.2",
@@ -41,7 +46,51 @@
       "shortcutName": "Claw & Order",
       "artifactName": "Claw-and-Order-Setup-${version}.exe"
     },
-    "executableName": "ClawAndOrder"
+    "executableName": "ClawAndOrder",
+    "linux": {
+      "target": [
+        "deb"
+      ],
+      "icon": "build/icon.png",
+      "category": "Office",
+      "executableName": "claw-and-order",
+      "synopsis": "Inventory and store management for crane machines",
+      "maintainer": "Claw & Order",
+      "desktop": {
+        "entry": {
+          "Name": "Claw & Order"
+        }
+      },
+      "syncDesktopName": true
+    },
+    "deb": {
+      "artifactName": "Claw-and-Order-${version}-${arch}.deb",
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0",
+        "libasound2 | libasound2t64"
+      ]
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.business",
+      "identity": "-",
+      "hardenedRuntime": false
+    },
+    "dmg": {
+      "title": "Claw & Order ${version}",
+      "artifactName": "Claw-and-Order-${version}-mac.dmg"
+    }
   },
   "updates": {
     "owner": "the-elite01",
@@ -50,5 +99,7 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/the-elite01/claw-and-order.git"
-  }
+  },
+  "homepage": "https://github.com/the-elite01/claw-and-order",
+  "desktopName": "claw-and-order.desktop"
 }

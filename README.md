@@ -9,14 +9,20 @@ Inventory management and machine tracking for claw and crane machines. Monitor p
 - Each machine shows plays, money made and wins for today, this week and all time (or since its last reset).
 - Multiple locations, each with its own machines, storage and stats, plus an All locations view.
 - Activity log of every change.
-- Data stays on the PC in `%APPDATA%\Crane Inventory\inventory.json` (the folder keeps its original name), with a daily backup in the `backups` folder next to it. File menu: Back up, Restore, Open data folder.
-- Checks this repo's latest GitHub release on launch (and from Help > Check for updates) and offers to install a newer version.
+- Data stays on the computer in a `Crane Inventory` folder (it keeps its original name): `%APPDATA%` on Windows, `~/Library/Application Support` on Mac, `~/.config` on Linux. The file is `inventory.json`, with a daily backup in the `backups` folder next to it. File menu: Back up, Restore, Open data folder.
+- Checks this repo's latest GitHub release on launch (and from Help > Check for updates) and offers to install a newer version. On a Mac it opens the download page instead.
 
 See [ROADMAP.md](ROADMAP.md) for what's planned next.
 
 ## Install
 
-Download `Claw-and-Order-Setup-<version>.exe` from [Releases](../../releases/latest) and run it. The installer is not code-signed, so Windows may say "Windows protected your PC": click **More info**, then **Run anyway**.
+Download the file for your computer from [Releases](../../releases/latest).
+
+**Windows:** run `Claw-and-Order-Setup-<version>.exe`. The installer is not code-signed, so Windows may say "Windows protected your PC": click **More info**, then **Run anyway**.
+
+**Mac:** open `Claw-and-Order-<version>-mac.dmg` and drag Claw & Order into Applications. It works on Intel and Apple chips, on macOS 13 or newer. The app is not signed with an Apple Developer account, so the first time you open it the Mac blocks it: click **Done**, go to **System Settings > Privacy & Security**, scroll down to the message about Claw & Order, click **Open Anyway**, then **Open**. Expect the same after each update.
+
+**Linux and Chromebook:** use `Claw-and-Order-<version>-amd64.deb` for Intel/AMD or `-arm64.deb` for ARM. On a Chromebook, turn on Linux in Settings, then double-click the file and choose Install. Elsewhere: `sudo apt install ./Claw-and-Order-<version>-amd64.deb`.
 
 ## Develop
 
@@ -24,6 +30,8 @@ Download `Claw-and-Order-Setup-<version>.exe` from [Releases](../../releases/lat
 npm ci
 npm start            # run the app
 npm run dist:win     # build dist/Claw-and-Order-Setup-<version>.exe (needs makensis: apt install nsis)
+npm run dist:linux   # build the amd64 and arm64 .deb files
+npm run dist:mac     # build the universal .dmg (only works on a Mac)
 ```
 
 The Windows build runs on Linux without Wine: electron-builder packages the app folder, `scripts/set-exe-icon.mjs` sets the icon, and `installer/installer.nsi` makes the installer.
@@ -31,5 +39,6 @@ The Windows build runs on Linux without Wine: electron-builder packages the app 
 ## Releasing an update
 
 1. Bump `version` in `package.json`.
-2. `npm run dist:win`.
-3. Create a GitHub release tagged `v<version>` and attach the `Claw-and-Order-Setup-<version>.exe` file. Installed copies pick it up the next time they open.
+2. `npm run dist:win` for the Windows installer.
+3. On GitHub, open **Actions > Build Mac and Linux > Run workflow**. When it finishes, download the Mac and Linux files from the bottom of the run's page and unzip them.
+4. Create a GitHub release tagged `v<version>` and attach the .exe, the .dmg and both .deb files. Keep the file names as they are, because the updater looks for them. Installed copies pick it up the next time they open.
