@@ -63,6 +63,12 @@ Saved for later; none of these are planned for a version yet.
   - The key is typed into the app and kept only on that computer, never in this repo.
   - Games are listed by name, machine name and asset ID, with no swiper number, so each one is matched to a machine in the app the first time.
 - Staff accounts: employees record refills and wins, and the owner sees who did what. Needs logins and syncing first.
+- Machine add-on: a small ESP32 board wired into a machine that talks to the app over Wi-Fi. Needs logins and syncing first. Suggested order, trying each step on one test machine first:
+  1. Read the coin and prize counters by itself, so nobody has to type them in. It only listens and can't change how the machine plays.
+  2. Add credits from the app.
+  3. Restart the machine from the app.
+  4. Change claw strength or win ratio. This depends on the brand of control board, and some may not allow it.
+  - Things to sort out first: local rules on claw machine odds, locking down remote credits so nobody else can add them, safe wiring kept apart from mains power, and Wi-Fi at route stops.
 - Paid subscriptions: people pay to use the app. Needs logins and syncing first.
 - Access codes: give someone full access without a subscription, by having them enter a code once they've logged in. Comes with subscriptions. Could include an optional end date, a limit on how many people can use a code, and a way to turn a code off.
 
