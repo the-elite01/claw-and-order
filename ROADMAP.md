@@ -40,6 +40,8 @@ Saved for later; none of these are planned for a version yet.
 - Payout alerts: set a target for each machine, like one win every 15 plays, and flag any that pay out too much or too little.
 - Best prizes: show which prizes get the most plays and make the most money, to help decide what to reorder.
 - Staff accounts: employees record refills and wins, and the owner sees who did what. Needs logins and syncing first.
+- Paid subscriptions: people pay to use the app. Needs logins and syncing first.
+- Access codes: give someone full access without a subscription, by having them enter a code once they've logged in. Comes with subscriptions. Could include an optional end date, a limit on how many people can use a code, and a way to turn a code off.
 
 ## 1.4.0
 
