@@ -17,6 +17,11 @@ A running list of what's planned and what has shipped. "Up next" is the next ver
   - Earnings are split with the location's owner. Type in any percentage, and choose whether it comes off total income or what's left after costs. Costs are the prizes that went out, plus a spot to enter other costs. Set this once for each stop, and change it on any machine that's different (for example, a game with no prizes). The report shows the owner's share and yours.
   - Weekly or monthly report per route: plays, prizes or tickets out, cash, card and total earnings, and the split, for each machine and stop and for the whole route.
   - Still to decide: whether to warn when the counters and the money don't match.
+- Spreadsheet upload: bring in plays and money from any Excel or CSV file. People log things in their own way, so there's no set format.
+  - The app guesses which column is which (machine, date, plays, money, wins and so on), and the person fixes any it got wrong.
+  - A preview shows what will be added before anything is saved.
+  - The app remembers the column choices for the next file with the same layout.
+  - A blank template to download, for anyone starting fresh.
 - Monthly report: save plays, money made, wins and prize costs per machine to a spreadsheet. The app offers to save one before a reset, including Reset all.
 - Restock list: one printable page of what's running low in storage, and which machines or locker boxes need filling.
 
@@ -33,12 +38,7 @@ After routes, these two come in this order. They may wait a while.
 
 Also for later, in no set order:
 
-- File import: bring in plays and money from a file. This stays in the app even after automatic reports are added, for anyone who doesn't want to connect an account.
-  - Card system reports: Amusement Connect first (waiting on a sample Game Revenue export), then Intercard and others. Each game or swiper number is matched to a machine. Each system's report will likely be laid out differently, so a sample from each one helps.
-  - Any spreadsheet, Excel or CSV: people log things in their own way, so there's no set format. The app guesses which column is which (machine, date, plays, money, wins and so on), and the person fixes any it got wrong.
-  - A preview shows what will be added before anything is saved.
-  - The app remembers the column choices for the next file with the same layout.
-  - A blank template to download, for anyone starting fresh.
+- Card system reports: import a downloaded report file from Amusement Connect first (waiting on a sample Game Revenue export), then Intercard and others. Builds on the spreadsheet upload, with each game or swiper number matched to a machine. Each system's report will likely be laid out differently, so a sample from each one helps. This stays in the app even after automatic reports are added, for anyone who doesn't want to connect an account.
 - Tickets out for video and redemption games.
 
 ## Ideas for future updates
