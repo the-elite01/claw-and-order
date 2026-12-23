@@ -4,6 +4,7 @@ A running list of what's planned and what has shipped. "Up next" is the next ver
 
 ## Up next
 
+- Prize lockers with mixed box sizes: when adding a locker, or adding boxes to one, enter small, medium and large boxes at the same time, for example 5 small and 2 large. Each size gets its own box numbers. (1.4.0 can only add one size at a time.)
 - Routes: a new Routes tab, separate from Locations.
   - Each route has a name. Inside it are its stops (locations), and the machines at each stop.
   - Route machines also show on the Machines tab, so each one is entered once and its prizes can be tracked. The tab has drop-down sections that open and close, with route machines kept apart from the main location's machines.
