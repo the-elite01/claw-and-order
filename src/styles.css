@@ -34,8 +34,8 @@ main{padding:24px 0 60px}
 button.b{font:600 15px Rubik,sans-serif;border:2px solid transparent;border-radius:12px;padding:9px 16px;min-height:44px;cursor:pointer;background:var(--btn);color:var(--btnk)}
 button.b.g{background:transparent;color:var(--ink);border-color:var(--line)}
 button.b.s{min-height:36px;padding:5px 11px;font-size:14px}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-input,select{font:16px Rubik,sans-serif;width:100%;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+input,select,textarea{font:16px Rubik,sans-serif;width:100%;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
 table{width:100%;border-collapse:collapse}
 th{text-align:left;font-size:13px;color:var(--mute);font-weight:500;padding:8px 10px;border-bottom:2px solid var(--line)}
 td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -99,3 +99,23 @@ h3.grp:first-child{margin-top:0}
 .cfb{padding:22px}
 .cfb p{margin:0;color:var(--mute)}
 button.b.warn{background:var(--redk);color:#fff}
+
+.finder{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.finder input{flex:1 1 260px;width:auto;max-width:440px}
+.finder select{width:auto}
+.ooo{background:var(--redk);color:light-dark(#fff,#1a0605);padding:8px 16px;font-size:14px;overflow-wrap:anywhere}
+.bxsum{padding:8px 16px 4px;font-size:14px}
+.bxs{flex:1;max-height:420px;overflow-y:auto;padding:0 16px 6px}
+.bx{border-top:1px solid var(--line);padding:8px 0}
+.bh{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.bh .btns{margin-left:auto}
+.mc .bx ul{padding:0}
+.checks{border:0;margin:0;padding:0}
+.checks legend{font-size:14px;color:var(--mute);padding:0;margin-bottom:4px}
+.cks{max-height:240px;overflow-y:auto;border:2px solid var(--line);border-radius:10px;padding:4px 12px}
+dialog label.ck{display:flex;gap:10px;align-items:center;margin:0;padding:6px 0;color:var(--ink);font-size:15px;cursor:pointer}
+dialog label.ck.all{font-weight:600;padding-left:14px}
+.ck input{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:var(--btn)}
+textarea{resize:vertical;line-height:1.5}
+.reps{list-style:none;margin:0;padding:0;max-height:300px;overflow-y:auto;overflow-wrap:anywhere}
+.reps li{padding:8px 0;border-bottom:1px solid var(--line)}

@@ -37,7 +37,13 @@
     <div id="products"></div>
   </section>
   <section id="v-machines" class="hide">
-    <div class="bar"><h2>Machines</h2><div class="btns"><button class="b" id="addMachine">Add machine</button></div></div>
+    <div class="bar"><h2>Machines</h2><div class="btns"><button class="b g hide" id="resetMany">Reset machines</button><button class="b" id="addMachine">Add machine</button></div></div>
+    <div class="finder hide" id="finder">
+      <input id="find" type="search" aria-label="Search machines" placeholder="Search by name, serial # or swiper #">
+      <select id="findType" aria-label="Machine type"></select>
+      <button class="b g hide" id="findClear">Clear</button>
+      <span class="sub" id="findCount" aria-live="polite"></span>
+    </div>
     <div id="machines"></div>
   </section>
   <section id="v-log" class="hide">

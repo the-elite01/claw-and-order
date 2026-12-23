@@ -1,19 +1,59 @@
 # Claw & Order roadmap
 
-A running list of what's planned and what has shipped. Add ideas under "Up next" as they come up.
+A running list of what's planned and what has shipped. "Up next" is the next version.
 
 ## Up next
 
+- Routes: a new Routes tab, separate from Locations.
+  - Each route has a name. Inside it are its stops (locations), and the machines at each stop.
+  - Route machines also show on the Machines tab, so each one is entered once and its prizes can be tracked. The tab has drop-down sections that open and close, with route machines kept apart from the main location's machines.
+  - Each machine's price per play is set in credits, cash or tokens: for example 10 credits on a swiper machine, or $1 on a cash machine. For credits and tokens there is also a setting for what one is worth in dollars, so money can be worked out.
+  - Each route machine tracks two counters: tokens or credits in, and prizes or tickets out.
+  - On a visit, record both counters and the income since the last visit, with cash and card entered separately. The app works out what went in and came out since the last reading, and uses the price per play to turn that into plays. The first reading is only a starting point.
+  - If a counter reads lower than last time, the app asks whether it was a typo or the counter was replaced or started over.
+  - Earnings are split with the location's owner. Type in any percentage, and choose whether it comes off total income or what's left after costs. Costs are the prizes that went out, plus a spot to enter other costs. Set this once for each stop, and change it on any machine that's different (for example, a game with no prizes). The report shows the owner's share and yours.
+  - Weekly or monthly report per route: plays, prizes or tickets out, cash, card and total earnings, and the split, for each machine and stop and for the whole route.
+  - Still to decide: whether to warn when the counters and the money don't match.
+- Monthly report: save plays, money made, wins and prize costs per machine to a spreadsheet. The app offers to save one before a reset, including Reset all.
+- Restock list: one printable page of what's running low in storage, and which machines or locker boxes need filling.
+
+## Later, no version picked yet
+
+After routes, these two come in this order. They may wait a while.
+
+1. Logins and syncing: sign in and see the same data on every computer and phone. Needs an online database, which will likely cost a monthly fee as it grows.
+2. Phone version: a web app for iPhone and Android, with no app store. Open a link, log in and add it to the home screen. Needs logins and syncing first. It's a smaller version for use on the floor:
+   - Enter counters, cash and card income on a route.
+   - Count machines, and record refills, wins and repairs.
+   - Scan a QR sticker to open that machine.
+   - Save entries when there's no signal and send them later.
+
+Also for later, in no set order:
+
 - Import plays from Amusement Connect reports (waiting on a sample Game Revenue export), matching each game or swiper number to a machine.
-- Prize lockers: track which prize is in each box.
 - Tickets out for video and redemption games.
-- Restock list: what to buy, based on low storage and what machines use.
-- Prize cost per play: money made vs. cost of prizes won, per machine.
 
-## Ready for the next release
+## Ideas for future updates
 
-- Mac version: one .dmg for Intel and Apple chips. It isn't signed with an Apple Developer account, so Macs warn the first time it opens (steps in the README). When there's an update, the app tells you and opens the download page.
-- Linux and Chromebook version: .deb files for Intel/AMD and ARM, with updates from inside the app.
+Saved for later; none of these are planned for a version yet.
+
+- Payout alerts: set a target for each machine, like one win every 15 plays, and flag any that pay out too much or too little.
+- Best prizes: show which prizes get the most plays and make the most money, to help decide what to reorder.
+- Staff accounts: employees record refills and wins, and the owner sees who did what. Needs logins and syncing first.
+
+## 1.4.0
+
+- Machine serial numbers: an optional serial number box when adding or editing a machine, next to the swiper numbers, for places that don't use swipers. One per machine, shown on the machine's card. A machine with a serial number and no swiper shows the serial number instead of "No swiper #". Machines already in the app keep working with it blank.
+- Add several machines at once: a "How many?" box when adding a machine, so 20 of the same claw machine is one action instead of 20. They share the type, price, location and spot, and get numbered names (Claw 1 to Claw 20) that can be changed later. Swiper and serial numbers differ per machine, so those are filled in as a list, one line per machine, or left blank for later.
+- Reset several machines at once: tick the machines to reset, or pick Reset all. Reset all covers the location picked at the top, or every machine when All locations is picked. It gives the same choices as resetting one machine (keep the prizes inside, return them to storage, or write them off), and the "Are you sure?" check says how many machines will be reset.
+- Prize locker boxes: for machines with the prize locker type, set the box numbers, pick a size for each box (small, medium or large), and pick what's inside. A small box holds one prize; medium and large boxes can hold one or several. The machine's card lists each box with its size and prizes and shows which boxes are empty.
+- Profit per machine: money made minus the cost of the prizes won, on each machine's card for the same time periods as money made. If a prize that was won has no cost filled in, the card says so instead of showing a profit that's too high.
+- Search and filters: find machines by name, spot, serial number or swiper number, and filter by type or to the ones that are out of order.
+- Repair log: mark a machine as out of order, with a note and the date, and mark it fixed when it's working again. The machine's card shows when it's out of order, and each machine keeps its list of past repairs, which a reset doesn't clear.
+- Updates from the public downloads repo: this repo is now private, so the app now looks for new versions in the-elite01/claw-and-order-downloads, which holds only the installers. The Mac download page and the README's download link moved there too. To publish this version:
+  1. Put the release, with the same version tag and files, in both repos.
+  2. Make this repo public for a while, so copies on 1.3.0 and older can find the update.
+  3. Make it private again. Any copy that hasn't updated by then needs the new version installed by hand from the downloads repo.
 
 ## 1.3.0
 
@@ -22,6 +62,8 @@ A running list of what's planned and what has shipped. Add ideas under "Up next"
 - "Are you sure?" check before pulling prizes, recording wins, saving a count that removes prizes, resetting, and deleting.
 - Low-storage warnings at one location only count products that location stocks.
 - The installer refreshes Windows' icon cache, so the new icon shows right away.
+- Mac version: one .dmg for Intel and Apple chips. It isn't signed with an Apple Developer account, so Macs warn the first time it opens (steps in the README). When there's an update, the app tells you and opens the download page.
+- Linux and Chromebook version: .deb files for Intel/AMD and ARM, with updates from inside the app.
 
 ## 1.2.0
 
