@@ -6,17 +6,20 @@ Inventory management and machine tracking for claw and crane machines. Monitor p
 
 - Products: total on hand, how many are in storage, how many are in machines, and which machine holds how many.
 - Machines: type (single crane, giant crane, prize locker, video game), price per play, and one or more swiper numbers. Load prizes, pull them back, record wins, count a machine, and record plays per swiper.
-- Each machine shows plays, money made and wins for today, this week and all time (or since its last reset).
+- Optional serial number per machine, search and type filters, and several machines added or reset in one action.
+- Prize lockers: numbered boxes (small, medium or large) and which prizes are in each.
+- Repair log per machine: out of order and fixed dates, with notes.
+- Each machine shows plays, money made, wins and profit (money made minus the cost of prizes won) for today, this week and all time (or since its last reset).
 - Multiple locations, each with its own machines, storage and stats, plus an All locations view.
 - Activity log of every change.
 - Data stays on the computer in a `Crane Inventory` folder (it keeps its original name): `%APPDATA%` on Windows, `~/Library/Application Support` on Mac, `~/.config` on Linux. The file is `inventory.json`, with a daily backup in the `backups` folder next to it. File menu: Back up, Restore, Open data folder.
-- Checks this repo's latest GitHub release on launch (and from Help > Check for updates) and offers to install a newer version. On a Mac it opens the download page instead.
+- Checks the latest release in the public [claw-and-order-downloads](https://github.com/the-elite01/claw-and-order-downloads) repo on launch (and from Help > Check for updates) and offers to install a newer version. On a Mac it opens the download page instead.
 
 See [ROADMAP.md](ROADMAP.md) for what's planned next.
 
 ## Install
 
-Download the file for your computer from [Releases](../../releases/latest).
+Download the file for your computer from [the downloads repo](https://github.com/the-elite01/claw-and-order-downloads/releases/latest).
 
 **Windows:** run `Claw-and-Order-Setup-<version>.exe`. The installer is not code-signed, so Windows may say "Windows protected your PC": click **More info**, then **Run anyway**.
 
@@ -41,4 +44,6 @@ The Windows build runs on Linux without Wine: electron-builder packages the app 
 1. Bump `version` in `package.json`.
 2. `npm run dist:win` for the Windows installer.
 3. On GitHub, open **Actions > Build Mac and Linux > Run workflow**. When it finishes, download the Mac and Linux files from the bottom of the run's page and unzip them.
-4. Create a GitHub release tagged `v<version>` and attach the .exe, the .dmg and both .deb files. Keep the file names as they are, because the updater looks for them. Installed copies pick it up the next time they open.
+4. In the claw-and-order-downloads repo, create a GitHub release tagged `v<version>` and attach the .exe, the .dmg and both .deb files. Keep the file names as they are, because the updater looks for them. Installed copies pick it up the next time they open.
+
+Copies on 1.3.0 and older look for updates in this repo instead. For 1.4.0, put the same release here too and make this repo public for a while, so those copies can update.
