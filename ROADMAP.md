@@ -33,7 +33,7 @@ After routes, these two come in this order. They may wait a while.
 
 Also for later, in no set order:
 
-- Import plays from Amusement Connect reports (waiting on a sample Game Revenue export), matching each game or swiper number to a machine.
+- Import plays from a downloaded Amusement Connect report file (waiting on a sample Game Revenue export), matching each game or swiper number to a machine. This stays in the app even after automatic reports are added, for anyone who doesn't want to connect their account.
 - Tickets out for video and redemption games.
 
 ## Ideas for future updates
@@ -42,7 +42,7 @@ Saved for later; none of these are planned for a version yet.
 
 - Payout alerts: set a target for each machine, like one win every 15 plays, and flag any that pay out too much or too little.
 - Best prizes: show which prizes get the most plays and make the most money, to help decide what to reorder.
-- Automatic Amusement Connect reports: connect to an arcade's account and pull its reports in, with no downloading and uploading. Importing a downloaded report comes first.
+- Automatic Amusement Connect reports: connect to an arcade's account and pull its reports in, with no downloading and uploading. This is optional: file import comes first and stays available.
   - Amusement Connect has a [reporting API](https://apidocs.amusementconnect.com/Reporting.html). For any dates, it gives each game's plays, revenue, commission, and tickets and prizes paid out.
   - It needs a key from Amusement Connect. Still to find out: how a customer gets one, and whether it costs anything.
   - The key is typed into the app and kept only on that computer, never in this repo.
