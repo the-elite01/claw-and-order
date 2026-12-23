@@ -16,7 +16,8 @@ A running list of what's planned and what has shipped. "Up next" is the next ver
   - If a counter reads lower than last time, the app asks whether it was a typo or the counter was replaced or started over.
   - Earnings are split with the location's owner. Type in any percentage, and choose whether it comes off total income or what's left after costs. Costs are the prizes that went out, plus a spot to enter other costs. Set this once for each stop, and change it on any machine that's different (for example, a game with no prizes). The report shows the owner's share and yours.
   - Weekly or monthly report per route: plays, prizes or tickets out, cash, card and total earnings, and the split, for each machine and stop and for the whole route.
-  - Still to decide: whether to warn when the counters and the money don't match.
+  - Counter and cash check: if the counter says $200 but $160 was collected, the app flags it right there on the collection screen, to catch miscounts, bad counters or missing cash. It's only a warning, so the collection can still be saved, with a note.
+  - Collection receipt: one page for each stop, to print or save as a PDF, with the total, the split and a signature line for the location's owner. It carries the business name and logo.
 - Business name and logo: in a new settings screen, type in a business name and upload a logo picture. They show large at the top of the app, logo next to the name, with a smaller "Powered by Claw & Order" under them. They also go on printed reports, and on saved ones where the file type allows a picture. Either one can be left out, and with both left out the top stays as it is now. The logo is saved with the app's data, so backups include it.
 - Spreadsheet upload: bring in plays and money from any Excel or CSV file. People log things in their own way, so there's no set format.
   - The app guesses which column is which (machine, date, plays, money, wins and so on), and the person fixes any it got wrong.
@@ -46,6 +47,7 @@ Also for later, in no set order:
 
 Saved for later; none of these are planned for a version yet.
 
+- Backups off the computer: pick a second place for the daily backup, like a OneDrive folder or a USB drive, so a lost or broken laptop doesn't take the records with it.
 - Payout alerts: set a target for each machine, like one win every 15 plays, and flag any that pay out too much or too little.
 - Best prizes: show which prizes get the most plays and make the most money, to help decide what to reorder.
 - Automatic Amusement Connect reports: connect to an arcade's account and pull its reports in, with no downloading and uploading. This is optional: file import comes first and stays available.
