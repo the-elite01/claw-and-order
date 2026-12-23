@@ -65,6 +65,13 @@ Saved for later; none of these are planned for a version yet.
 - Staff accounts: employees record refills and wins, and the owner sees who did what. Needs logins and syncing first.
 - Machine add-on: a small ESP32 board wired into a machine that talks to the app over Wi-Fi. Needs logins and syncing first. Suggested order, trying each step on one test machine first:
   1. Read the coin and prize counters by itself, so nobody has to type them in. It only listens and can't change how the machine plays.
+     - The goal is one box that works on most machines, whatever the make: it reads the pulses on the coin-in line and the prize sensor line, and plays and wins show up in the app automatically.
+     - Each box is linked to a person's account and to one machine, for example by scanning a QR code on it.
+     - It keeps counting without Wi-Fi and sends the counts when it's back online.
+     - A pulses-per-play setting for each machine, because one play can be several pulses.
+     - The inputs are electrically isolated, so the box can't harm the machine and different voltages are safe.
+     - Possibly a third input for card readers, so card plays can be told apart from cash.
+     - To check on a test machine: some coin or bill acceptors send data instead of simple pulses, and some machines have no prize sensor, so those would need one added.
   2. Add credits from the app.
   3. Restart the machine from the app.
   4. Change claw strength or win ratio. This depends on the brand of control board, and some may not allow it.
