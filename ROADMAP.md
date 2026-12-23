@@ -42,7 +42,11 @@ Saved for later; none of these are planned for a version yet.
 
 - Payout alerts: set a target for each machine, like one win every 15 plays, and flag any that pay out too much or too little.
 - Best prizes: show which prizes get the most plays and make the most money, to help decide what to reorder.
-- Automatic Amusement Connect reports: connect to an arcade's account and pull its reports in, with no downloading and uploading. Depends on whether Amusement Connect offers a way to do that. Importing a downloaded report comes first.
+- Automatic Amusement Connect reports: connect to an arcade's account and pull its reports in, with no downloading and uploading. Importing a downloaded report comes first.
+  - Amusement Connect has a [reporting API](https://apidocs.amusementconnect.com/Reporting.html). For any dates, it gives each game's plays, revenue, commission, and tickets and prizes paid out.
+  - It needs a key from Amusement Connect. Still to find out: how a customer gets one, and whether it costs anything.
+  - The key is typed into the app and kept only on that computer, never in this repo.
+  - Games are listed by name, machine name and asset ID, with no swiper number, so each one is matched to a machine in the app the first time.
 - Staff accounts: employees record refills and wins, and the owner sees who did what. Needs logins and syncing first.
 - Paid subscriptions: people pay to use the app. Needs logins and syncing first.
 - Access codes: give someone full access without a subscription, by having them enter a code once they've logged in. Comes with subscriptions. Could include an optional end date, a limit on how many people can use a code, and a way to turn a code off.
