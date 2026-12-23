@@ -66,11 +66,14 @@ Saved for later; none of these are planned for a version yet.
 - Machine add-on: a small ESP32 board wired into a machine that talks to the app over Wi-Fi. Needs logins and syncing first. Suggested order, trying each step on one test machine first:
   1. Read the coin and prize counters by itself, so nobody has to type them in. It only listens and can't change how the machine plays.
      - The goal is one box that works on most machines, whatever the make: it reads the pulses on the coin-in line and the prize sensor line, and plays and wins show up in the app automatically.
+     - Five wires, the same on every machine: coin, prize, card reader (Nayax), power and ground. Nobody has to know the machine's brand or what's inside.
+     - A "learn" step at install: put in a coin, then set off the prize sensor, and the box works out what each signal looks like on that machine.
+     - Power comes from the machine through a wide-range step-down, because machines run on different voltages.
      - Each box is linked to a person's account and to one machine, for example by scanning a QR code on it.
      - It keeps counting without Wi-Fi and sends the counts when it's back online.
      - A pulses-per-play setting for each machine, because one play can be several pulses.
      - The inputs are electrically isolated, so the box can't harm the machine and different voltages are safe.
-     - Possibly a third input for card readers, so card plays can be told apart from cash.
+     - The card reader wire tells card plays apart from cash. It only works if the reader sends pulses on its own wire. It won't work if the reader talks to the machine over MDB (a data connection), or shares the coin line. If it shares the coin line, card plays are counted as coins.
      - To check on a test machine: some coin or bill acceptors send data instead of simple pulses, and some machines have no prize sensor, so those would need one added.
   2. Add credits from the app.
   3. Restart the machine from the app.
