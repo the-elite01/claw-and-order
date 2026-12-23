@@ -19,6 +19,17 @@ A running list of what's planned and what has shipped. "Up next" is the next ver
 
 ## Later, no version picked yet
 
+After routes, these two come in this order. They may wait a while.
+
+1. Logins and syncing: sign in and see the same data on every computer and phone. Needs an online database, which will likely cost a monthly fee as it grows.
+2. Phone version: a web app for iPhone and Android, with no app store. Open a link, log in and add it to the home screen. Needs logins and syncing first. It's a smaller version for use on the floor:
+   - Enter counters, cash and card income on a route.
+   - Count machines, and record refills, wins and repairs.
+   - Scan a QR sticker to open that machine.
+   - Save entries when there's no signal and send them later.
+
+Also for later, in no set order:
+
 - Import plays from Amusement Connect reports (waiting on a sample Game Revenue export), matching each game or swiper number to a machine.
 - Tickets out for video and redemption games.
 
@@ -28,7 +39,6 @@ Saved for later; none of these are planned for a version yet.
 
 - Payout alerts: set a target for each machine, like one win every 15 plays, and flag any that pay out too much or too little.
 - Best prizes: show which prizes get the most plays and make the most money, to help decide what to reorder.
-- Phone version: count and refill while standing at the machine, and scan a QR sticker to open it. Needs logins and syncing first.
 - Staff accounts: employees record refills and wins, and the owner sees who did what. Needs logins and syncing first.
 
 ## 1.4.0 (built, not published yet)
