@@ -69,7 +69,7 @@ Saved for later; none of these are planned for a version yet.
   3. Restart the machine from the app.
   4. Change claw strength or win ratio. This depends on the brand of control board, and some may not allow it.
   - Things to sort out first: local rules on claw machine odds, locking down remote credits so nobody else can add them, safe wiring kept apart from mains power, and Wi-Fi at route stops.
-- Paid subscriptions: people pay to use the app. Needs logins and syncing first.
+- Paid subscriptions: people pay monthly or yearly to use the app, with size tiers based on how many machines they have. Needs logins and syncing first.
 - Access codes: give someone full access without a subscription, by having them enter a code once they've logged in. Comes with subscriptions. Could include an optional end date, a limit on how many people can use a code, and a way to turn a code off.
 
 ## 1.4.0
