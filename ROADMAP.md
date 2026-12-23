@@ -41,7 +41,7 @@ Saved for later; none of these are planned for a version yet.
 - Best prizes: show which prizes get the most plays and make the most money, to help decide what to reorder.
 - Staff accounts: employees record refills and wins, and the owner sees who did what. Needs logins and syncing first.
 
-## 1.4.0 (built, not published yet)
+## 1.4.0
 
 - Machine serial numbers: an optional serial number box when adding or editing a machine, next to the swiper numbers, for places that don't use swipers. One per machine, shown on the machine's card. A machine with a serial number and no swiper shows the serial number instead of "No swiper #". Machines already in the app keep working with it blank.
 - Add several machines at once: a "How many?" box when adding a machine, so 20 of the same claw machine is one action instead of 20. They share the type, price, location and spot, and get numbered names (Claw 1 to Claw 20) that can be changed later. Swiper and serial numbers differ per machine, so those are filled in as a list, one line per machine, or left blank for later.
