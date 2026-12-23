@@ -41,6 +41,13 @@ After routes, these two come in this order. They may wait a while.
 Also for later, in no set order:
 
 - Card system reports: import a downloaded report file from Amusement Connect first (waiting on a sample Game Revenue export), then Intercard and others. Builds on the spreadsheet upload, with each game or swiper number matched to a machine. Each system's report will likely be laid out differently, so a sample from each one helps. This stays in the app even after automatic reports are added, for anyone who doesn't want to connect an account.
+- Payment system connections: bring card sales in from the card readers on machines, matched to each machine, so they don't have to be typed in.
+  - Nayax first, suggested for the version after routes. The operator makes a token in their Nayax account (Account Settings > Security and Login > User Tokens) and types it into the app. See the [Nayax docs](https://devzone.nayax.com/docs/manage-data-operations/lynx-api/security).
+    - The token gives full access to the account, so it's stored encrypted on that computer and never goes in backups or this repo.
+    - Nayax only gives each machine's most recent sales, not a range of dates. The app has to check regularly while it's open and skip sales it already has, so sales can be missed if it stays closed too long.
+    - Still to find out: whether their account is allowed to make a token, and whether cash sales are included.
+  - Cantaloupe next. Its transaction reports can be saved as CSV files, which should work with spreadsheet upload. [Automatic delivery](https://help.vendsoft.com/en/articles/6946455-cantaloupe) needs an online server to send to, so it waits for logins and syncing.
+  - Other payment systems can be added the same way, if they offer a connection or a file.
 - Tickets out for video and redemption games.
 
 ## Ideas for future updates
