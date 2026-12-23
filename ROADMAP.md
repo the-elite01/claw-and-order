@@ -33,7 +33,12 @@ After routes, these two come in this order. They may wait a while.
 
 Also for later, in no set order:
 
-- Import plays from a downloaded Amusement Connect report file (waiting on a sample Game Revenue export), matching each game or swiper number to a machine. This stays in the app even after automatic reports are added, for anyone who doesn't want to connect their account.
+- File import: bring in plays and money from a file. This stays in the app even after automatic reports are added, for anyone who doesn't want to connect an account.
+  - Card system reports: Amusement Connect first (waiting on a sample Game Revenue export), then Intercard and others. Each game or swiper number is matched to a machine. Each system's report will likely be laid out differently, so a sample from each one helps.
+  - Any spreadsheet, Excel or CSV: people log things in their own way, so there's no set format. The app guesses which column is which (machine, date, plays, money, wins and so on), and the person fixes any it got wrong.
+  - A preview shows what will be added before anything is saved.
+  - The app remembers the column choices for the next file with the same layout.
+  - A blank template to download, for anyone starting fresh.
 - Tickets out for video and redemption games.
 
 ## Ideas for future updates
