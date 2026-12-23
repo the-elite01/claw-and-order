@@ -6,11 +6,14 @@ A running list of what's planned and what has shipped. "Up next" is the next ver
 
 - Routes: a new Routes tab, separate from Locations.
   - Each route has a name. Inside it are its stops (locations), and the machines at each stop.
+  - Route machines also show on the Machines tab, so each one is entered once and its prizes can be tracked. The tab has drop-down sections that open and close, with route machines kept apart from the main location's machines.
+  - Each machine's price per play is set in credits, cash or tokens: for example 10 credits on a swiper machine, or $1 on a cash machine. For credits and tokens there is also a setting for what one is worth in dollars, so money can be worked out.
   - Each route machine tracks two counters: tokens or credits in, and prizes or tickets out.
-  - On a visit, record both counters and the income since the last visit, with cash and card entered separately. The app works out plays and prizes or tickets out from the last reading, so the first reading is only a starting point.
+  - On a visit, record both counters and the income since the last visit, with cash and card entered separately. The app works out what went in and came out since the last reading, and uses the price per play to turn that into plays. The first reading is only a starting point.
   - If a counter reads lower than last time, the app asks whether it was a typo or the counter was replaced or started over.
-  - Weekly or monthly report per route: plays, prizes or tickets out, and cash, card and total earnings, for each machine and stop and for the whole route.
-  - Still to decide: whether route machines also show on the Machines tab, and whether earnings are split with the location's owner.
+  - Earnings are split with the location's owner: set a percentage for each stop, and the report shows the owner's share and yours.
+  - Weekly or monthly report per route: plays, prizes or tickets out, cash, card and total earnings, and the split, for each machine and stop and for the whole route.
+  - Still to decide: whether the owner's share comes off total income or what's left after prize costs, and whether to warn when the counters and the money don't match.
 - Monthly report: save plays, money made, wins and prize costs per machine to a spreadsheet. The app offers to save one before a reset, including Reset all.
 - Restock list: one printable page of what's running low in storage, and which machines or locker boxes need filling.
 
