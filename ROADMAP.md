@@ -17,7 +17,7 @@ A running list of what's planned and what has shipped. "Up next" is the next ver
   - Earnings are split with the location's owner. Type in any percentage, and choose whether it comes off total income or what's left after costs. Costs are the prizes that went out, plus a spot to enter other costs. Set this once for each stop, and change it on any machine that's different (for example, a game with no prizes). The report shows the owner's share and yours.
   - Weekly or monthly report per route: plays, prizes or tickets out, cash, card and total earnings, and the split, for each machine and stop and for the whole route.
   - Still to decide: whether to warn when the counters and the money don't match.
-- Business name: type in a business name and it shows large at the top of the app, with a smaller "Powered by Claw & Order" under it. It also goes on printed and saved reports. Left blank, the top stays as it is now.
+- Business name and logo: in a new settings screen, type in a business name and upload a logo picture. They show large at the top of the app, logo next to the name, with a smaller "Powered by Claw & Order" under them. They also go on printed reports, and on saved ones where the file type allows a picture. Either one can be left out, and with both left out the top stays as it is now. The logo is saved with the app's data, so backups include it.
 - Spreadsheet upload: bring in plays and money from any Excel or CSV file. People log things in their own way, so there's no set format.
   - The app guesses which column is which (machine, date, plays, money, wins and so on), and the person fixes any it got wrong.
   - A preview shows what will be added before anything is saved.
