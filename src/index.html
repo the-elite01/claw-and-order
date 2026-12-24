@@ -13,9 +13,10 @@
   <div class="wrap">
     <div class="top">
       <div class="brand">
-        <img class="claw" src="logo.png" alt="">
-        <div><h1>Claw &amp; Order</h1><div class="tag">Inventory &amp; store management</div></div>
+        <img class="claw" id="brandLogo" src="logo.png" alt="">
+        <div><h1 id="brandName">Claw &amp; Order</h1><div class="tag" id="brandTag">Inventory &amp; store management</div></div>
       </div>
+      <button class="b lb" id="openSettings">Settings</button>
     </div>
     <div class="locbar">
       <label for="locSel">Location</label>
@@ -27,6 +28,9 @@
     <nav role="tablist">
       <button role="tab" id="tab-stock" aria-selected="true">Stock</button>
       <button role="tab" id="tab-machines" aria-selected="false">Machines</button>
+      <button role="tab" id="tab-routes" aria-selected="false">Routes</button>
+      <button role="tab" id="tab-parts" aria-selected="false">Parts</button>
+      <button role="tab" id="tab-reports" aria-selected="false">Reports</button>
       <button role="tab" id="tab-log" aria-selected="false">Activity</button>
     </nav>
   </div>
@@ -37,7 +41,7 @@
     <div id="products"></div>
   </section>
   <section id="v-machines" class="hide">
-    <div class="bar"><h2>Machines</h2><div class="btns"><button class="b g hide" id="resetMany">Reset machines</button><button class="b" id="addMachine">Add machine</button></div></div>
+    <div class="bar"><h2>Machines</h2><div class="btns"><button class="b g" id="uploadPlays">Upload spreadsheet</button><button class="b g hide" id="resetMany">Reset machines</button><button class="b" id="addMachine">Add machine</button></div></div>
     <div class="finder hide" id="finder">
       <input id="find" type="search" aria-label="Search machines" placeholder="Search by name, serial # or swiper #">
       <select id="findType" aria-label="Machine type"></select>
@@ -46,11 +50,23 @@
     </div>
     <div id="machines"></div>
   </section>
+  <section id="v-routes" class="hide"><div id="routes"></div></section>
+  <section id="v-parts" class="hide">
+    <div class="bar"><h2>Parts</h2><div class="btns"><button class="b" id="addPart">Add part</button></div></div>
+    <div class="finder"><input id="partFind" type="search" class="hide" aria-label="Search parts" placeholder="Search by part, number or machine"></div>
+    <div id="parts"></div>
+  </section>
+  <section id="v-reports" class="hide"><div id="reports"></div><input id="sheetFile" type="file" class="hide" accept=".xlsx,.xlsm,.xls,.csv,.tsv,.txt"></section>
   <section id="v-log" class="hide">
     <div class="bar"><h2>Recent activity</h2></div>
     <ul class="log" id="log"></ul>
   </section>
 </main>
+
+<section id="paper" class="hide" aria-label="Report">
+  <div class="pbar"><button class="b" id="paperPrint">Print</button><button class="b g" id="paperPdf">Save as PDF</button><button class="b g" id="paperSheet">Save as spreadsheet</button><button class="b g" id="paperClose">Close</button></div>
+  <div class="sheet" id="paperBody"></div>
+</section>
 
 <dialog id="dlg"><form id="dlgForm" method="dialog">
   <h3 id="dlgTitle"></h3>
@@ -65,6 +81,14 @@
   <div class="act"><button type="button" class="b g" id="cfCancel">Cancel</button><button type="button" class="b warn" id="cfOk">Yes</button></div>
 </div></dialog>
 
+<script src="../node_modules/fflate/umd/index.js"></script>
 <script src="app.js"></script>
+<script src="settings.js"></script>
+<script src="parts.js"></script>
+<script src="sheets.js"></script>
+<script src="routes.js"></script>
+<script src="reports.js"></script>
+<script src="import.js"></script>
+<script src="data.js"></script>
 </body>
 </html>

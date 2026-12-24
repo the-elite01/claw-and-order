@@ -8,7 +8,12 @@ Inventory management and machine tracking for claw and crane machines. Monitor p
 - Machines: type (single crane, giant crane, prize locker, video game), price per play, and one or more swiper numbers. Load prizes, pull them back, record wins, count a machine, and record plays per swiper.
 - Optional serial number per machine, search and type filters, and several machines added or reset in one action.
 - Prize lockers: numbered boxes (small, medium or large) and which prizes are in each.
-- Repair log per machine: out of order and fixed dates, with notes.
+- Repair log per machine: out of order and fixed dates, with notes and parts used.
+- Routes: stops and their machines, collections from machine counters, the location owner's split, receipts, and overdue stops.
+- Parts: spare parts on hand and which machines they fit.
+- Reports: monthly, per route, and a restock list, to print or save as a PDF or spreadsheet.
+- Spreadsheet upload: plays and money from Excel or CSV files, with a preview and undo.
+- Settings: business name and logo for the app, reports and receipts.
 - Each machine shows plays, money made, wins and profit (money made minus the cost of prizes won) for today, this week and all time (or since its last reset).
 - Multiple locations, each with its own machines, storage and stats, plus an All locations view.
 - Activity log of every change.
@@ -45,5 +50,3 @@ The Windows build runs on Linux without Wine: electron-builder packages the app 
 2. `npm run dist:win` for the Windows installer.
 3. On GitHub, open **Actions > Build Mac and Linux > Run workflow**. When it finishes, download the Mac and Linux files from the bottom of the run's page and unzip them.
 4. In the claw-and-order-downloads repo, create a GitHub release tagged `v<version>` and attach the .exe, the .dmg and both .deb files. Keep the file names as they are, because the updater looks for them. Installed copies pick it up the next time they open.
-
-Copies on 1.3.0 and older look for updates in this repo instead. For 1.4.0, put the same release here too and make this repo public for a while, so those copies can update.

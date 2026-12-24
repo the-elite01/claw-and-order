@@ -27,7 +27,7 @@ h1{font-size:clamp(30px,5vw,46px);font-weight:700}
 nav{display:flex;gap:4px}
 nav button{background:none;border:0;color:#fff;font:600 16px Fredoka,sans-serif;padding:12px 18px;border-radius:14px 14px 0 0;cursor:pointer;min-height:44px}
 nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
-main{padding:24px 0 60px}
+main.wrap{padding-top:24px;padding-bottom:60px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
 .bar h2{font-size:26px}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
@@ -119,3 +119,92 @@ dialog label.ck.all{font-weight:600;padding-left:14px}
 textarea{resize:vertical;line-height:1.5}
 .reps{list-style:none;margin:0;padding:0;max-height:300px;overflow-y:auto;overflow-wrap:anywhere}
 .reps li{padding:8px 0;border-bottom:1px solid var(--line)}
+
+/* Tabs scroll sideways on a narrow window instead of squeezing. */
+nav{overflow-x:auto;scrollbar-width:none}
+nav button{flex:none}
+#brandLogo.own{width:auto;max-width:180px;object-fit:contain;background:#fff;padding:4px}
+.brand h1{overflow-wrap:anywhere}
+fieldset{border:0;margin:0;padding:0}
+details.sec{margin-bottom:18px}
+details.sec>summary{display:flex;gap:10px;align-items:baseline;cursor:pointer;padding:10px 0;border-bottom:2px solid var(--line);margin-bottom:12px;list-style:none}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:'';width:9px;height:9px;flex:none;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}
+details.sec[open]>summary::before{transform:rotate(45deg)}
+summary:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.sec h3{font-size:22px}
+h4.stp{font:600 18px Fredoka,sans-serif;margin:16px 0 10px}
+
+.rt{margin-bottom:32px}
+.rt .bar h3{font-size:22px}
+.rt .bar .btns{margin-left:auto}
+.stop .pf,.rep .pf{flex:1}
+.mlist{margin:8px 0}
+.rep label{display:block;font-size:14px;color:var(--mute);margin:10px 0}
+.rep .hd h3{font-size:20px}
+
+.cday{margin-bottom:16px}
+.cday input{display:block;width:auto}
+.cm{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 16px}
+.cm legend{float:left;width:100%;font:600 20px Fredoka,sans-serif;padding:0}
+.cm legend+*{clear:both}
+.cm label,.cday label{font-size:14px;color:var(--mute)}
+.cin{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:12px;align-items:start}
+.mode{margin-top:6px;font-size:14px}
+.pk,.rss,.nt{display:block;margin-top:12px}
+.lb{font-size:14px;color:var(--mute)}
+.lb+*{margin-top:4px}
+.pkr{display:flex;gap:10px;align-items:center;padding:4px 0}
+.cm .pkr{color:var(--ink);font-size:15px}
+.pkr input{width:90px;margin-left:auto}
+.rs{display:flex;gap:8px;margin-bottom:8px;max-width:640px}
+.rs select{flex:1}
+.rs input{width:90px;flex:none}
+.res{margin-top:12px;font-size:15px}
+.wn{color:var(--redk);font-weight:500}
+.sum{display:flex;flex-wrap:wrap;gap:12px 28px;margin:16px 0}
+.sum b{display:block;font:700 26px/1.1 Fredoka,sans-serif}
+.sum span{font-size:14px;color:var(--mute)}
+.cm .act{margin-top:12px}
+.ok{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:16px}
+.cm label.ck{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;padding:6px 0}
+button.b:disabled{opacity:.5;cursor:default}
+.skips{margin-bottom:10px}
+.skips summary{cursor:pointer}
+.skips ul{margin:6px 0;padding-left:20px;font-size:14px}
+
+.szs{display:grid;grid-template-columns:auto 90px 1fr;gap:8px;align-items:center}
+.szs span{font-size:13px;color:var(--mute)}
+.szs b{font-weight:500}
+dialog label.ck.qty{justify-content:space-between}
+.ck.qty input{width:80px;height:auto;min-height:36px;padding:4px 8px}
+
+/* Reports and receipts: shown like a sheet of paper, always black on white. */
+body.papering>header,body.papering>main{display:none}
+#paper{color-scheme:light;background:#e9edf2;color:var(--ink);min-height:100vh;padding:16px}
+.pbar{display:flex;flex-wrap:wrap;gap:8px;max-width:920px;margin:0 auto 16px}
+.sheet{background:#fff;max-width:920px;margin:0 auto;padding:36px;font-size:14px;box-shadow:0 2px 14px rgba(20,32,46,.15);overflow-x:auto}
+.sheet h2{font-size:24px;margin-bottom:12px}
+.sheet h3{font-size:18px;margin:22px 0 4px}
+.sheet th{font-size:12px;vertical-align:bottom}
+.sheet td,.sheet th{padding:6px}
+.sheet tbody th,.sheet tfoot th{font-size:14px;font-weight:600;color:var(--ink)}
+.sheet tbody th{background:var(--card);border-bottom-width:1px}
+.sheet tfoot th{border-top:2px solid var(--ink);border-bottom:0}
+.sheet td.in{padding-left:18px}
+.phead{display:flex;gap:14px;align-items:center;margin-bottom:20px;font:600 22px Fredoka,sans-serif}
+.phead img{max-height:64px;max-width:200px}
+.pfoot{margin-top:28px;font-size:12px;color:var(--mute)}
+.two{display:flex;justify-content:space-between;gap:20px;margin-bottom:14px}
+.sheet table.tots{width:auto;min-width:min(100%,340px);margin:18px 0 0 auto}
+.tots tr.big td{font-weight:600;font-size:17px}
+.sign{display:flex;gap:40px;margin-top:64px}
+.sign div{flex:1;border-top:1px solid var(--ink);padding-top:6px;font-size:12px}
+.tick span{display:block;width:16px;height:16px;border:1.5px solid var(--ink);border-radius:3px}
+@media print{
+body{background:#fff}
+#note,.pbar,dialog{display:none!important}
+#paper{background:none;padding:0;min-height:0}
+.sheet{box-shadow:none;max-width:none;padding:0;font-size:12px;overflow:visible}
+.sheet tr,.sign{break-inside:avoid}
+}
