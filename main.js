@@ -77,6 +77,21 @@ async function restoreFrom() {
   win.webContents.send('store:reload');
 }
 
+// Asks where to save a file, starting in the folder used last (Documents at first).
+let lastFolder;
+async function saveAs(name, filters, getBytes) {
+  const { canceled, filePath } = await dialog.showSaveDialog(win, { defaultPath: path.join(lastFolder || app.getPath('documents'), name), filters });
+  if (canceled || !filePath) return false;
+  lastFolder = path.dirname(filePath);
+  try { fs.writeFileSync(filePath, Buffer.from(await getBytes())); } catch (e) {
+    throw new Error(e.code === 'EBUSY' || e.code === 'EPERM' ? 'that file is open in another program. Close it there and try again.' : e.message);
+  }
+  return true;
+}
+const PAGE = { pageSize: 'Letter', printBackground: true, margins: { top: 0.5, bottom: 0.5, left: 0.5, right: 0.5 } };
+const savePdf = name => saveAs(name, [{ name: 'PDF', extensions: ['pdf'] }], () => win.webContents.printToPDF(PAGE));
+const printPage = () => new Promise((res, rej) => win.webContents.print({ pageSize: 'Letter', printBackground: true }, (ok, why) => ok || /cancel/i.test(why) ? res() : rej(new Error(why))));
+
 function buildMenu() {
   const isMac = process.platform === 'darwin';
   Menu.setApplicationMenu(Menu.buildFromTemplate([
@@ -121,6 +136,9 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     ipcMain.handle('store:load', () => readData());
     ipcMain.handle('store:save', (_e, text) => writeData(text));
+    ipcMain.handle('file:save', (_e, name, bytes, filters) => saveAs(name, filters, () => bytes));
+    ipcMain.handle('page:pdf', (_e, name) => savePdf(name));
+    ipcMain.handle('page:print', printPage);
     try { dailyBackup(); } catch (e) { console.error('backup failed', e); }
     buildMenu();
     createWindow();

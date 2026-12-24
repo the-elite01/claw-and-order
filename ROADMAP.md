@@ -4,28 +4,7 @@ A running list of what's planned and what has shipped. "Up next" is the next ver
 
 ## Up next
 
-- Prize lockers with mixed box sizes, made easy to find: the add-machine screen shows small, medium and large together, with a spot for how many of each, for example 5 small and 2 large. Boxes are numbered in order (1 to 5 small, 6 and 7 large), and the numbers can be changed. Add boxes on the machine's card works the same way. (1.4.0 can mix sizes, but only by adding one size at a time, and that's easy to miss.)
-- Routes: a new Routes tab, separate from Locations.
-  - Each route has a name. Inside it are its stops (locations), and the machines at each stop.
-  - Route machines also show on the Machines tab, so each one is entered once and its prizes can be tracked. The tab has drop-down sections that open and close, with route machines kept apart from the main location's machines.
-  - Each machine's price per play is set in credits, cash or tokens: for example 10 credits on a swiper machine, or $1 on a cash machine. For credits and tokens there is also a setting for what one is worth in dollars, so money can be worked out.
-  - Each route machine tracks two counters: tokens or credits in, and prizes or tickets out.
-  - On a visit, record both counters and the income since the last visit, with cash and card entered separately. The app works out what went in and came out since the last reading, and uses the price per play to turn that into plays. The first reading is only a starting point.
-  - One quick collection screen per stop, made for a laptop on the road: pick the stop, then go down its machines entering the counters, money and prizes restocked, all on one page. It replaces the spreadsheet used on collections today, so it covers the same things: plays, money earned, wins on prize games, and how many prizes to restock.
-  - The app works out wins from the prizes-out counter, and takes them off what's in the machine. Set how many prizes each machine holds when full, and it shows how many are needed to fill it back up.
-  - If a counter reads lower than last time, the app asks whether it was a typo or the counter was replaced or started over.
-  - Earnings are split with the location's owner. Type in any percentage, and choose whether it comes off total income or what's left after costs. Costs are the prizes that went out, plus a spot to enter other costs. Set this once for each stop, and change it on any machine that's different (for example, a game with no prizes). The report shows the owner's share and yours.
-  - Weekly or monthly report per route: plays, prizes or tickets out, cash, card and total earnings, and the split, for each machine and stop and for the whole route.
-  - Counter and cash check: if the counter says $200 but $160 was collected, the app flags it right there on the collection screen, to catch miscounts, bad counters or missing cash. It's only a warning, so the collection can still be saved, with a note.
-  - Collection receipt: one page for each stop, to print or save as a PDF, with the total, the split and a signature line for the location's owner. It carries the business name and logo.
-- Business name and logo: in a new settings screen, type in a business name and upload a logo picture. They show large at the top of the app, logo next to the name, with a smaller "Powered by Claw & Order" under them. They also go on printed reports, and on saved ones where the file type allows a picture. Either one can be left out, and with both left out the top stays as it is now. The logo is saved with the app's data, so backups include it.
-- Spreadsheet upload: bring in plays and money from any Excel or CSV file. People log things in their own way, so there's no set format.
-  - The app guesses which column is which (machine, date, plays, money, wins and so on), and the person fixes any it got wrong.
-  - A preview shows what will be added before anything is saved.
-  - The app remembers the column choices for the next file with the same layout.
-  - A blank template to download, for anyone starting fresh.
-- Monthly report: save plays, money made, wins and prize costs per machine to a spreadsheet. The app offers to save one before a reset, including Reset all.
-- Restock list: one printable page of what's running low in storage, and which machines or locker boxes need filling.
+Nothing picked yet. New requests go here.
 
 ## Later, no version picked yet
 
@@ -81,6 +60,25 @@ Saved for later; none of these are planned for a version yet.
   - Things to sort out first: local rules on claw machine odds, locking down remote credits so nobody else can add them, safe wiring kept apart from mains power, and Wi-Fi at route stops.
 - Paid subscriptions: people pay monthly or yearly to use the app, with size tiers based on how many machines they have. Needs logins and syncing first.
 - Access codes: give someone full access without a subscription, by having them enter a code once they've logged in. Comes with subscriptions. Could include an optional end date, a limit on how many people can use a code, and a way to turn a code off.
+
+## 1.5.0
+
+- Routes: a new Routes tab. Each route has a name, its stops, and the machines at each stop. Route machines also show on the Machines tab, in drop-down sections kept apart from the store's machines.
+  - Price per play in cash, credits or tokens, with what one credit or token is worth in dollars.
+  - One collection screen per stop for the counters, cash, card income, prizes added and other costs. It works out plays and wins from the last reading, takes the wins off what's inside, and shows how many prizes fill the machine back up. What's typed is kept until it's saved, even if the laptop closes.
+  - A counter that reads lower than last time asks whether it was a typo, replaced or rolled over.
+  - A warning when the money and the counter don't match. The collection can still be saved.
+  - Owner's split: any percentage, of total income or of what's left after costs, set per stop and changeable per machine.
+  - Collections can be edited or deleted, with a note of what changed. Later collections are worked out again.
+  - Days since each stop was last collected, with overdue stops marked.
+  - Collection receipt with the total, the split and signature lines, to print or save as a PDF.
+  - Weekly or monthly report per route, to print or save as a PDF or spreadsheet.
+- Parts log: spare parts on hand with part number, cost, where they're kept and which machines they fit. Parts used are picked when a machine is marked fixed, and come off the count. Counting part costs in profit is a setting, off by default.
+- Monthly report per machine, to print or save as a PDF or spreadsheet. It's offered before a reset, and keeps numbers from before resets and from deleted machines.
+- Restock list: one printable page of low products, machines and locker boxes to fill, and low parts.
+- Mixed box sizes when adding a prize locker or boxes: small, medium and large together, numbered automatically.
+- Spreadsheet upload: plays and money from an Excel (.xlsx) or CSV file. The app guesses the columns, shows a preview, spots rows already added, and remembers the layout and machine names for next time. Uploads can be undone, and there's a blank template.
+- Business name and logo in Settings, shown at the top of the app and on reports and receipts.
 
 ## 1.4.0
 

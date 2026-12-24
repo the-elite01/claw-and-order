@@ -7,7 +7,7 @@ new MutationObserver(() => {
   }
 }).observe(document, { childList: true, subtree: true });
 
-{
+// The app is a few plain scripts that share these names. index.html loads this one first and data.js last.
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = v => Math.max(0, Math.floor(Number(v) || 0));
@@ -33,8 +33,14 @@ const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 // machines[id].boxes = [{ id, no, size, items }]; prizes in boxes are NOT repeated in machine.items.
 // machines[id].repairs = [{ out, note, fixed, fixNote }], newest first; dates are 'YYYY-MM-DD'.
 // wins[].c = cost of one prize when it was won (null when the prize had no cost).
+// wins[].pid is null when the prize that went out was never loaded in the app.
+// Money can be set in cash, credits or tokens: machines[id].unit, .per (credits or tokens a play) and
+// .worth (dollars for one credit, token or counter click). machines[id].price is always dollars a play.
+// machines[id].stopId = the route stop it is at. locationId then says which storage its prizes come from.
+// Events made by a route collection carry col = collection id; ones from a spreadsheet carry imp = upload id.
 // products[id].stock = { locationId: qty in storage at that location }
 let locations = {}, products = {}, machines = {}, logRows = [], wins = [], plays = [], view = 'stock';
+let settings = {}, routes = {}, stops = {}, collections = [], parts = {}, partUses = [], imports = [], removed = {}; // removed = names of deleted machines, for reports
 let cur = 'all'; // selected location id, or 'all'
 try { cur = localStorage.getItem('loc') || 'all'; } catch {}
 
@@ -42,6 +48,19 @@ try { cur = localStorage.getItem('loc') || 'all'; } catch {}
 const locList = () => Object.entries(locations).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name), undefined, { numeric: true }));
 const multiLoc = () => Object.keys(locations).length > 1;
 const locName = id => locations[id]?.name || 'Unknown location';
+// Where a machine is: a location id, or 's:' + a stop id.
+const placeOf = m => m.stopId && stops[m.stopId] ? 's:' + m.stopId : m.locationId;
+const stopOf = place => String(place || '').startsWith('s:') ? stops[place.slice(2)] : null;
+const stopTitle = st => `${routes[st.routeId]?.name || 'Route'} › ${st.name}`;
+const placeName = m => m.stopId && stops[m.stopId] ? stopTitle(stops[m.stopId]) : locName(m.locationId);
+const stopList = rid => Object.entries(stops).filter(([, x]) => x.routeId === rid).sort((a, b) => byText(a[1].name, b[1].name));
+const placeOpts = () => [...locOpts(), ...sorted(routes).flatMap(([rid]) => stopList(rid).map(([id, x]) => ['s:' + id, stopTitle(x)]))];
+const manyPlaces = () => placeOpts().length > 1;
+function setPlace(m, place) {
+  const st = stopOf(place);
+  m.stopId = st ? place.slice(2) : null;
+  m.locationId = st ? routes[st.routeId].locationId : place;
+}
 const locOpts = () => locList().map(([id, l]) => [id, l.name]);
 const inCur = m => cur === 'all' || m.locationId === cur;
 const curMachines = () => Object.fromEntries(Object.entries(machines).filter(([, m]) => inCur(m)));
@@ -60,7 +79,7 @@ function periodStarts() {
 const since = mid => machines[mid]?.resetAt || 0;
 const livePlays = () => plays.filter(p => machines[p.mid] && p.t >= since(p.mid));
 const liveWins = () => wins.filter(w => machines[w.mid] && w.t >= since(w.mid));
-const emptyTotals = () => ({ plays: 0, money: 0, wins: 0, cost: 0, noCost: new Set() });
+const emptyTotals = () => ({ plays: 0, money: 0, wins: 0, cost: 0, owner: 0, parts: 0, noCost: new Set(), noPart: new Set() });
 // Totals for every machine in one pass: { machineId: { today, week, all, st: [plays per swiper] } }.
 function allTotals() {
   const s = periodStarts(), out = {};
@@ -68,12 +87,16 @@ function allTotals() {
   for (const p of livePlays()) {
     const t = out[p.mid];
     t.st[p.st] = (t.st[p.st] || 0) + num(p.plays);
-    for (const k in s) if (p.t >= s[k]) { t[k].plays += num(p.plays); t[k].money += Number(p.amount) || 0; }
+    for (const k in s) if (p.t >= s[k]) { t[k].plays += num(p.plays); t[k].money += Number(p.amount) || 0; t[k].owner += Number(p.owner) || 0; }
   }
   for (const w of liveWins()) for (const k in s) if (w.t >= s[k]) {
     const t = out[w.mid][k];
     t.wins += num(w.q);
     if (w.c == null) t.noCost.add(w.pid); else t.cost += num(w.q) * Number(w.c);
+  }
+  for (const u of partUses) if (machines[u.mid] && u.t >= since(u.mid)) for (const k in s) if (u.t >= s[k]) {
+    const t = out[u.mid][k];
+    if (u.c == null) t.noPart.add(u.name); else t.parts += num(u.q) * Number(u.c);
   }
   return out;
 }
@@ -138,14 +161,29 @@ function renderProducts() {
 }
 
 const signed = v => (v < 0 ? '-' : '') + money(Math.abs(v));
-// Profit is left out when a won prize has no cost, because it would look too high.
-const profitText = t => t.noCost.size ? '<span title="A prize that was won has no cost">–</span>' : `<span class="${t.money - t.cost < 0 ? 'low' : ''}">${signed(t.money - t.cost)}</span>`;
+const costsMissing = t => t.noCost.size > 0 || (Boolean(settings.partCosts) && t.noPart.size > 0);
+const profitOf = t => t.money - t.owner - t.cost - (settings.partCosts ? t.parts : 0);
+// Profit is left out when a cost is missing, because it would look too high.
+const profitText = t => costsMissing(t) ? '<span title="A cost is missing">–</span>' : `<span class="${profitOf(t) < 0 ? 'low' : ''}">${signed(profitOf(t))}</span>`;
+function missingCosts(t) {
+  const names = [...t.noCost].map(id => id == null ? "prizes that weren't loaded in the app" : products[id]?.name || 'a deleted product');
+  if (settings.partCosts) names.push(...t.noPart);
+  return [...new Set(names)].sort(byText);
+}
 function noCostNote(t) {
-  if (!t.noCost.size) return '';
-  const names = [...t.noCost].map(id => products[id]?.name).filter(Boolean).sort(byText);
-  const gone = names.length < t.noCost.size;
-  if (gone) names.push('a deleted product');
-  return `<div class="sub">Profit is missing the cost of ${esc(names.join(', '))}.${names.length > (gone ? 1 : 0) ? ' Add it under Stock, Edit.' : ''}${gone ? ' It will show again after a reset.' : ''}</div>`;
+  if (!costsMissing(t)) return '';
+  const tips = [];
+  if ([...t.noCost].some(id => products[id])) tips.push('Add product costs under Stock.');
+  if (t.noCost.has(null)) tips.push('For prizes not loaded in the app, edit the machine and enter a cost per prize.');
+  if (settings.partCosts && t.noPart.size) tips.push('Add part costs under Parts.');
+  if ([...t.noCost].some(id => id != null && !products[id])) tips.push('It will show again after a reset.');
+  return `<div class="sub">Profit is missing the cost of ${esc(missingCosts(t).join(', '))}. ${tips.join(' ')}</div>`;
+}
+const needs = m => m.full != null && hasPrizes(m) ? Math.max(0, num(m.full) - sumQty(inside(m))) : 0;
+const UNITS = [['cash', 'Cash'], ['credits', 'Credits'], ['tokens', 'Tokens']];
+function priceText(m) {
+  if (m.unit === 'credits' || m.unit === 'tokens') return m.per ? ` · ${m.per} ${m.per === 1 ? m.unit.slice(0, -1) : m.unit} a play${m.price != null ? ` (${money(m.price)})` : ''}` : '';
+  return m.price != null && m.price !== '' ? ` · ${money(m.price)} a play` : '';
 }
 const openRepair = m => (m.repairs || []).find(x => !x.fixed);
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -177,19 +215,23 @@ function machineCard(mid, m) {
     : (stations[0]?.swiper ? `<span class="chip sw">Swiper #${esc(stations[0].swiper)}</span>` : m.serial ? '' : '<span class="chip sw">No swiper #</span>');
   const serial = m.serial ? `<span class="chip sw">Serial # ${esc(m.serial)}</span>` : '';
   const ppw = t.all.wins ? (t.all.plays / t.all.wins).toFixed(1) : '–';
+  const showProfit = hasPrizes(m) || t.all.owner > 0 || settings.partCosts;
   const allLabel = m.resetAt ? 'Since reset' : 'All time';
   const perf = `<table class="perf"><thead><tr><th></th><th>Today</th><th>This week</th><th>${allLabel}</th></tr></thead><tbody>
     <tr><th>Plays</th><td>${t.today.plays}</td><td>${t.week.plays}</td><td>${t.all.plays}</td></tr>
     <tr><th>Made</th><td>${money(t.today.money)}</td><td>${money(t.week.money)}</td><td>${money(t.all.money)}</td></tr>
     ${hasPrizes(m) ? `<tr><th>Wins</th><td>${t.today.wins}</td><td>${t.week.wins}</td><td>${t.all.wins}</td></tr>
+` : ''}${t.all.owner ? `
+    <tr><th>Owner's share</th>${['today', 'week', 'all'].map(k => `<td>${money(t[k].owner)}</td>`).join('')}</tr>` : ''}${settings.partCosts && (t.all.parts || t.all.noPart.size) ? `
+    <tr><th>Parts</th>${['today', 'week', 'all'].map(k => `<td>${money(t[k].parts)}</td>`).join('')}</tr>` : ''}${showProfit ? `
     <tr><th>Profit</th>${['today', 'week', 'all'].map(k => `<td>${profitText(t[k])}</td>`).join('')}</tr>` : ''}
-  </tbody></table>${hasPrizes(m) ? `<div class="sub ppw">Plays per win, ${allLabel.toLowerCase()}: <b>${ppw}</b></div>${noCostNote(t.all)}` : ''}${m.resetAt ? `<div class="sub">Reset ${esc(new Date(m.resetAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }))}</div>` : ''}`;
+  </tbody></table>${hasPrizes(m) ? `<div class="sub ppw">Plays per win, ${allLabel.toLowerCase()}: <b>${ppw}</b></div>` : ''}${showProfit ? noCostNote(t.all) : ''}${m.resetAt ? `<div class="sub">Reset ${esc(new Date(m.resetAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }))}</div>` : ''}`;
   const boxes = sortedBoxes(m);
   const loose = prizeRows(mid, m);
   const prizeList = !hasPrizes(m) ? '' : boxes.length ? boxList(mid, m, boxes, loose) : `<ul>${loose || '<li class="sub">Empty. Load some prizes.</li>'}</ul>`;
   const down = openRepair(m), id = esc(mid);
-  return `<article class="mc"><div class="hd"><div><div class="type">${esc(typeName(m.type))}${m.price != null && m.price !== '' ? ' · ' + money(m.price) + ' a play' : ''}</div><h3>${esc(m.name)}</h3>${m.location ? `<div class="loc">${esc(m.location)}</div>` : ''}</div>
-    ${hasPrizes(m) ? `<div class="tot">${tot}<small>prizes inside</small></div>` : ''}</div>
+  return `<article class="mc"><div class="hd"><div><div class="type">${esc(typeName(m.type))}${esc(priceText(m))}</div><h3>${esc(m.name)}</h3>${m.location ? `<div class="loc">${esc(m.location)}</div>` : ''}</div>
+    ${hasPrizes(m) ? `<div class="tot">${tot}<small>prizes inside</small>${m.full != null ? `<small>${needs(m) ? `needs ${needs(m)}` : 'full'}</small>` : ''}</div>` : ''}</div>
     ${down ? `<div class="ooo"><b>Out of order</b> since ${esc(dayText(down.out))}${down.note ? `: ${esc(down.note)}` : ''}</div>` : ''}
     <div class="sws">${swipers}${serial}</div>
     <div class="pf">${perf}</div>
@@ -203,7 +245,7 @@ function clearFilters() { $('find').value = ''; $('findType').value = ''; }
 function matches(m) {
   const type = $('findType').value;
   if (type === 'down' ? !openRepair(m) : type && m.type !== type) return false;
-  const text = [m.name, m.location, m.serial, ...(m.stations || []).map(s => s.swiper)].filter(Boolean).join('\n').toLowerCase();
+  const text = [m.name, m.location, m.serial, m.stopId && placeName(m), ...(m.stations || []).map(s => s.swiper)].filter(Boolean).join('\n').toLowerCase();
   return $('find').value.toLowerCase().split(/\s+/).every(w => text.includes(w.replace(/^#/, '')));
 }
 function renderMachines() {
@@ -214,30 +256,41 @@ function renderMachines() {
   $('findCount').textContent = filtering() ? `Showing ${ms.length} of ${all.length}` : '';
   if (!all.length) { $('machines').innerHTML = `<div class="empty">No machines ${cur === 'all' ? 'yet' : 'at ' + esc(locName(cur)) + ' yet'}. Add one, then load prizes into it.</div>`; return; }
   if (!ms.length) { $('machines').innerHTML = '<div class="empty">No machines match. Try a different search, or clear it.</div>'; return; }
-  if (cur === 'all' && multiLoc()) {
-    $('machines').innerHTML = locList().map(([lid, L]) => {
-      const here = ms.filter(([, m]) => m.locationId === lid);
-      return here.length ? `<h3 class="grp">${esc(L.name)}</h3><div class="grid">${here.map(([id, m]) => machineCard(id, m)).join('')}</div>` : '';
-    }).join('');
-  } else {
-    $('machines').innerHTML = '<div class="grid">' + ms.map(([id, m]) => machineCard(id, m)).join('') + '</div>';
-  }
+  const grid = list => '<div class="grid">' + list.map(([id, m]) => machineCard(id, m)).join('') + '</div>';
+  const onRoute = ms.filter(([, m]) => m.stopId), inStore = ms.filter(([, m]) => !m.stopId);
+  if (!onRoute.length && !(cur === 'all' && multiLoc())) { $('machines').innerHTML = grid(inStore); return; }
+  // One section to open or close for each location, then one for each route.
+  const section = (key, title, list, html) => list.length ? `<details class="sec" data-key="${esc(key)}"${filtering() || !closedSecs.has(key) ? ' open' : ''}><summary><h3>${title}</h3><span class="sub">${plural(list.length, 'machine')}</span></summary>${html(list)}</details>` : '';
+  $('machines').innerHTML = locList().map(([lid, L]) => section(lid, esc(L.name), inStore.filter(([, m]) => m.locationId === lid), grid)).join('')
+    + sorted(routes).map(([rid, R]) => section(rid, `Route: ${esc(R.name)}`, onRoute.filter(([, m]) => stops[m.stopId]?.routeId === rid), list => stopList(rid).map(([sid, S]) => {
+      const here = list.filter(([, m]) => m.stopId === sid);
+      return here.length ? `<h4 class="stp">${esc(S.name)}</h4>${grid(here)}` : '';
+    }).join(''))).join('');
 }
+// Sections the person closed, remembered on this computer.
+let closedSecs = new Set();
+try { closedSecs = new Set(JSON.parse(localStorage.getItem('closed') || '[]')); } catch {}
+$('machines').addEventListener('click', e => {
+  const d = e.target.closest('summary')?.parentElement; if (!d || filtering()) return;
+  if (d.open) closedSecs.add(d.dataset.key); else closedSecs.delete(d.dataset.key); // still the old state here
+  try { localStorage.setItem('closed', JSON.stringify([...closedSecs])); } catch {}
+});
 
 function renderLog() {
   const rows = logRows.filter(r => cur === 'all' || !r.loc || r.loc === cur);
   $('log').innerHTML = rows.length ? rows.map(r => `<li><time>${new Date(r.t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</time><span>${esc(r.text)}${cur === 'all' && multiLoc() && r.loc && locations[r.loc] ? ` <span class="sub">· ${esc(locName(r.loc))}</span>` : ''}</span></li>`).join('') : '<li class="sub">Nothing recorded yet.</li>';
 }
-function render() { totals = allTotals(); renderLocBar(); renderStats(); renderProducts(); renderMachines(); renderLog(); }
+function render() { totals = allTotals(); renderBrand(); renderLocBar(); renderStats(); renderProducts(); renderMachines(); renderRoutes(); renderParts(); renderReports(); renderLog(); }
 
 // ---------- tabs ----------
+const TABS = ['stock', 'machines', 'routes', 'parts', 'reports', 'log'];
 function show(v) {
   view = v;
-  for (const t of ['stock', 'machines', 'log']) { $('v-' + t).classList.toggle('hide', t !== v); $('tab-' + t).setAttribute('aria-selected', t === v); }
+  for (const t of TABS) { $('v-' + t).classList.toggle('hide', t !== v); $('tab-' + t).setAttribute('aria-selected', t === v); }
   if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
 }
-for (const t of ['stock', 'machines', 'log']) $('tab-' + t).addEventListener('click', () => show(t));
-const fromHash = () => { const h = location.hash.slice(1); if (['stock', 'machines', 'log'].includes(h)) show(h); };
+for (const t of TABS) $('tab-' + t).addEventListener('click', () => show(t));
+const fromHash = () => { const h = location.hash.slice(1); if (TABS.includes(h)) show(h); };
 addEventListener('hashchange', fromHash); fromHash();
 
 $('findType').innerHTML = [['', 'All types'], ...TYPES, ['down', 'Out of order']].map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
@@ -249,22 +302,30 @@ $('locSel').addEventListener('change', e => { cur = e.target.value; try { localS
 
 // ---------- dialogs ----------
 // Field types: text (default), number, date, select (options), lines (one entry per line),
-// checks (tick list; its value is an array) and html (shown as is, so escape it first).
+// checks (tick list; its value is an array), qtys (a number for each item; its value is { id: number }),
+// sizes (box counts and numbers for each box size), file, and html (shown as is, so escape it first).
 // when(values) hides a field; hint can be text or a function of the values.
 let onOk = null, onChange = null;
 function fieldHtml(f) {
   if (f.html != null) return f.html;
-  if (f.type === 'checks') return `<fieldset class="checks"><legend>${esc(f.label)}</legend><label class="ck all"><input type="checkbox" data-all> ${esc(f.all)}</label><div class="cks">${
-    f.items.map(([v, l]) => `<label class="ck"><input type="checkbox" data-list="${f.id}" value="${esc(v)}"> ${esc(l)}</label>`).join('')}</div></fieldset>`;
+  if (f.type === 'checks') return `<fieldset class="checks"><legend>${esc(f.label)}</legend>${f.all ? `<label class="ck all"><input type="checkbox" data-all> ${esc(f.all)}</label>` : ''}<div class="cks">${
+    f.items.map(([v, l]) => `<label class="ck"><input type="checkbox" data-list="${f.id}" value="${esc(v)}"${f.value?.includes(v) ? ' checked' : ''}> ${esc(l)}</label>`).join('')}</div></fieldset>`;
+  if (f.type === 'qtys') return `<fieldset class="checks"><legend>${esc(f.label)}</legend><div class="cks">${
+    f.items.map(([v, l]) => `<label class="ck qty"><span>${esc(l)}</span><input type="number" min="0" step="1" data-qty="${f.id}" data-id="${esc(v)}" placeholder="0"></label>`).join('')}</div></fieldset>`;
+  if (f.type === 'sizes') return `<fieldset class="checks"><legend>${esc(f.label)}</legend><div class="szs"><span>Size</span><span>How many?</span><span>Box numbers</span>${
+    SIZES.map(([z]) => `<b>${sizeName(z)}</b><input type="number" min="0" step="1" data-size="${z}" aria-label="How many ${z} boxes" placeholder="0"><input type="text" data-nos="${z}" aria-label="${sizeName(z)} box numbers">`).join('')}</div></fieldset>`;
   return `<label for="f-${f.id}">${esc(f.label)}</label>` + (f.options ?
     `<select id="f-${f.id}">${f.options.map(([v, l]) => `<option value="${esc(v)}"${v === f.value ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` :
     f.type === 'lines' ? `<textarea id="f-${f.id}" rows="4" placeholder="${esc(f.ph || '')}"></textarea>` :
-    `<input id="f-${f.id}" type="${f.type || 'text'}" ${f.type === 'number' ? 'inputmode="decimal" min="0" step="' + (f.step || 1) + '"' : ''} value="${esc(f.value ?? '')}" placeholder="${esc(f.ph || '')}">`);
+    `<input id="f-${f.id}" type="${f.type || 'text'}" ${f.accept ? `accept="${f.accept}"` : ''} ${f.type === 'number' ? 'inputmode="decimal" min="0" step="' + (f.step || 1) + '"' : ''} value="${esc(f.value ?? '')}" placeholder="${esc(f.ph || '')}">`);
 }
 function formValues() {
   const vals = {};
   for (const el of $('dlgFields').querySelectorAll('input,select,textarea')) {
     if (el.dataset.list) { (vals[el.dataset.list] ||= []); if (el.checked) vals[el.dataset.list].push(el.value); }
+    else if (el.dataset.qty) { (vals[el.dataset.qty] ||= {}); if (num(el.value)) vals[el.dataset.qty][el.dataset.id] = num(el.value); }
+    else if (el.dataset.size) (vals.sizes ||= {})[el.dataset.size] = { n: num(el.value), nos: $('dlgFields').querySelector(`[data-nos="${el.dataset.size}"]`).value.trim() };
+    else if (el.type === 'file') vals[el.id.slice(2)] = el.files[0] || null;
     else if (el.id) vals[el.id.slice(2)] = el.tagName === 'TEXTAREA' ? el.value.trimEnd() : el.value.trim();
   }
   return vals;
@@ -273,7 +334,9 @@ function form(title, fields, okText, handler) {
   $('dlgTitle').textContent = title; $('dlgErr').textContent = ''; $('dlgOk').textContent = okText || 'Save';
   $('dlgFields').innerHTML = fields.map(f => `<div class="fld">${fieldHtml(f)}<div class="hint"></div></div>`).join('');
   const boxes = [...$('dlgFields').children];
+  const first = fields.find(f => f.type === 'sizes')?.first;
   onChange = () => {
+    if (first) numberBoxes(first);
     const v = formValues();
     fields.forEach((f, i) => {
       boxes[i].classList.toggle('hide', Boolean(f.when) && !f.when(v));
@@ -284,9 +347,18 @@ function form(title, fields, okText, handler) {
     if (all) { const c = [...$('dlgFields').querySelectorAll('[data-list]')], n = c.filter(x => x.checked).length; all.checked = n === c.length; all.indeterminate = n > 0 && n < c.length; }
   };
   onChange();
-  onOk = handler; $('dlg').showModal(); $('dlg').scrollTop = 0; setTimeout(() => $('dlgFields').querySelector('input,select')?.focus(), 30);
+  onOk = handler; $('dlg').showModal(); $('dlg').scrollTop = 0; setTimeout(() => $('dlgFields').querySelector('input,select,textarea')?.focus(), 30);
+}
+// Numbers new boxes in order, small first, until the person types their own numbers for a size.
+function numberBoxes(next) {
+  for (const [z] of SIZES) {
+    const n = num($('dlgFields').querySelector(`[data-size="${z}"]`).value), nos = $('dlgFields').querySelector(`[data-nos="${z}"]`);
+    if (!nos.dataset.typed) nos.value = n > 1 ? `${next}-${next + n - 1}` : n ? String(next) : '';
+    next += n;
+  }
 }
 $('dlgFields').addEventListener('input', e => {
+  if (e.target.dataset.nos) e.target.dataset.typed = e.target.value.trim() ? '1' : '';
   if ('all' in e.target.dataset) for (const c of $('dlgFields').querySelectorAll('[data-list]')) c.checked = e.target.checked;
   onChange?.();
 });
@@ -312,7 +384,7 @@ $('cf').addEventListener('cancel', () => confirmDone?.(false));
 // ---------- writes ----------
 let saving = Promise.resolve();
 function persist() {
-  const snap = JSON.stringify({ version: 4, locations, products, machines, log: logRows, wins, plays });
+  const snap = JSON.stringify({ version: 5, settings, locations, products, machines, routes, stops, collections, parts, partUses, imports, removed, log: logRows, wins, plays });
   saving = saving.then(() => window.store.save(snap)).catch(e => note('Could not save to disk: ' + (e?.message || e)));
   return saving;
 }
@@ -332,6 +404,7 @@ function parseStations(text, old = []) {
 }
 const MAX_ADD = 200;
 const howMany = v => num(v.count);
+const reading = v => (v === '' || v == null ? null : num(v)); // a counter reading, or null when blank
 // Names for several new machines: "Claw" gives Claw 1, Claw 2...; "Claw 5" starts at 5.
 // Without a number, carries on after the highest one in use.
 function numberedNames(name, n) {
@@ -356,20 +429,63 @@ function boxNumbers(text) {
   }
   return [...new Map(out.map(x => [x.toLowerCase(), x])).values()];
 }
-const newBoxes = (text, size) => boxNumbers(text).map(no => ({ id: uid(), no, size, items: {} }));
+const nextBoxNo = m => 1 + Math.max(0, ...(m?.boxes || []).map(b => /^\d+$/.test(b.no) ? Number(b.no) : 0));
+// The boxes typed into a sizes field. Throws a message the person can act on.
+function newBoxes(sizes) {
+  const out = [];
+  for (const [size] of SIZES) {
+    const { n, nos } = sizes?.[size] || { n: 0, nos: '' }, list = boxNumbers(nos);
+    if (n > 500) throw new Error('You can add up to 500 boxes of a size at a time.');
+    if (n !== list.length) throw new Error(`You entered ${n} ${size} ${n === 1 ? 'box' : 'boxes'} but ${plural(list.length, 'box number')}. Make them match.`);
+    for (const no of list) {
+      if (out.some(b => b.no.toLowerCase() === no.toLowerCase())) throw new Error(`Box ${no} is listed twice.`);
+      out.push({ id: uid(), no, size, items: {} });
+    }
+  }
+  return out;
+}
 const findBox = (m, no) => (m.boxes || []).find(b => b.no.toLowerCase() === String(no).toLowerCase());
 
-function machineFields(m) {
+// The split of a machine's earnings with the location's owner.
+const BASES = [['gross', 'Total income'], ['net', "What's left after costs"]];
+// The owner's part of money that didn't come from a route collection (typed plays and uploads).
+function ownerCut(m, amount, cost = 0) {
+  const s = m.stopId && (m.split || stops[m.stopId]); if (!s) return 0;
+  return Math.max(0, Math.round((s.base === 'net' ? amount - cost : amount) * (Number(s.pct) || 0)) / 100);
+}
+const pctError = v => v === '' || (Number(v) >= 0 && Number(v) <= 100) ? '' : 'Enter a percentage from 0 to 100.';
+const OUTS = [['prizes', 'Prizes out'], ['tickets', 'Tickets out'], ['hand', "No counter, I'll enter how many prizes went out"], ['none', 'Nothing']];
+
+function machineFields(m, place) {
   const adding = !m; m = m || {};
+  place = place || (adding ? defaultLoc() : placeOf(m));
+  const atStop = v => Boolean(stopOf(v.loc)), unit = u => v => v.unit === u, notCash = v => v.unit !== 'cash', word = v => (v.unit || 'credits').slice(0, -1);
+  const fresh = adding || !collections.some(c => c.entries.some(e => machines[e.mid] === m));
   const many = v => adding && howMany(v) > 1, one = v => !many(v), locker = v => v.type === 'locker';
   return [
     ...(adding ? [{ id: 'count', label: 'How many?', type: 'number', value: 1, hint: 'Adding several of the same machine? Enter how many and they are all added at once.' }] : []),
     { id: 'name', label: 'Machine name', value: m.name || '', ph: 'e.g. Crane 1',
       hint: v => { if (!many(v) || !v.name) return ''; const x = numberedNames(v.name, Math.min(howMany(v), MAX_ADD)); return `They will be named ${x[0]} to ${x[x.length - 1]}.`; } },
     { id: 'type', label: 'Machine type', options: TYPES, value: m.type || 'single' },
-    ...(multiLoc() ? [{ id: 'loc', label: 'Location', options: locOpts(), value: m.locationId || defaultLoc() }] : []),
+    ...(manyPlaces() ? [{ id: 'loc', label: 'Location', options: placeOpts(), value: place }] : []),
     { id: 'location', label: 'Spot in the store (optional)', value: m.location || '', ph: 'e.g. Front entrance' },
-    { id: 'price', label: 'Price per play (optional)', type: 'number', step: '0.01', value: m.price ?? '' },
+    { id: 'unit', label: 'Price per play is in', options: UNITS, value: m.unit || 'cash' },
+    { id: 'price', when: unit('cash'), label: 'Price per play (optional)', type: 'number', step: '0.01', value: (m.unit || 'cash') === 'cash' ? m.price ?? '' : '' },
+    { id: 'per', when: notCash, label: 'How many credits or tokens for one play?', type: 'number', value: m.per ?? '' },
+    { id: 'worth', when: notCash, label: 'What one credit or token is worth in dollars (optional)', type: 'number', step: '0.0001', value: (m.unit || 'cash') !== 'cash' ? m.worth ?? '' : '',
+      hint: v => notCash(v) && num(v.per) && v.worth !== '' ? `That makes one play ${money(num(v.per) * Number(v.worth))}.` : `Without this, the app can count plays but can't check the money.` },
+    { id: 'click', when: v => atStop(v) && unit('cash')(v), label: 'Dollars for one click of the coin counter', type: 'number', step: '0.01', value: (m.unit || 'cash') === 'cash' ? m.worth ?? 1 : 1,
+      hint: 'Use 0.25 if the counter clicks once for each quarter.' },
+    { id: 'full', when: v => v.type !== 'video', label: 'How many prizes it holds when full (optional)', type: 'number', value: m.full ?? '', hint: 'Used to show how many it needs.' },
+    { id: 'out', when: atStop, label: 'The second counter counts', options: OUTS, value: m.out || (m.type === 'video' ? 'tickets' : 'prizes') },
+    ...(fresh ? [
+      { id: 'startIn', when: v => atStop(v) && one(v), label: 'Coin or credit counter now (optional)', type: 'number', value: m.startIn ?? '', hint: 'With a starting reading, the first collection can already work out plays.' },
+      { id: 'startOut', when: v => atStop(v) && one(v) && ['prizes', 'tickets'].includes(v.out), label: 'Prize or ticket counter now (optional)', type: 'number', value: m.startOut ?? '' }] : []),
+    { id: 'prizeCost', when: v => v.type !== 'video', label: 'Cost per prize when none are loaded in the app (optional)', type: 'number', step: '0.01', value: m.prizeCost ?? '',
+      hint: "Only for prizes you don't track under Stock." },
+    { id: 'own', when: atStop, label: 'Split with the location owner', options: [['stop', 'Same as the stop'], ['own', 'Different for this machine']], value: m.split ? 'own' : 'stop' },
+    { id: 'pct', when: v => atStop(v) && v.own === 'own', label: "Owner's percentage", type: 'number', step: 'any', value: m.split?.pct ?? '' },
+    { id: 'base', when: v => atStop(v) && v.own === 'own', label: 'Percentage of', options: BASES, value: m.split?.base || 'gross' },
     { id: 'swipers', when: one, label: 'Swiper number(s)', value: (m.stations || []).map(s => s.swiper).join(', '), ph: 'e.g. 1041  or  1041, 1042, 1043, 1044',
       hint: 'For machines with more than one swiper or player spot (like a 4-player Chibi), list every swiper number separated by commas.' },
     { id: 'serial', when: one, label: 'Serial number (optional)', value: m.serial || '', ph: 'e.g. SN-204418', hint: 'Handy for telling machines apart when they have no swiper.' },
@@ -377,10 +493,19 @@ function machineFields(m) {
       { id: 'swiperLines', when: many, label: 'Swiper numbers, one line per machine (optional)', type: 'lines', ph: '1041\n1042\n1043' },
       { id: 'serialLines', when: many, label: 'Serial numbers, one line per machine (optional)', type: 'lines', ph: 'SN-204418\nSN-204419\nSN-204420',
         hint: 'The first line goes to the first machine, and so on. Leave a line empty to skip a machine.' },
-      { id: 'boxNos', when: locker, label: 'Box numbers (optional)', ph: 'e.g. 1-20  or  1, 2, 5', hint: 'You can add boxes later too.' },
-      { id: 'boxSize', when: locker, label: 'Size of these boxes', options: SIZES, value: 'small' },
+      { id: 'sizes', type: 'sizes', when: locker, first: 1, label: 'Boxes (optional)', hint: 'For example 5 small and 2 large. They are numbered for you, and you can change the numbers. You can add boxes later too.' },
     ] : []),
   ];
+}
+// The parts of a machine that come straight from the form, for adding and editing.
+function machineSetup(v) {
+  const bad = pctError(v.pct || '');
+  if (v.own === 'own' && bad) throw new Error(bad);
+  const cash = v.unit === 'cash', atStop = Boolean(stopOf(v.loc)), per = cash ? null : num(v.per) || null;
+  const worth = cash ? (atStop ? priceOf(v.click) ?? 1 : null) : priceOf(v.worth);
+  return { type: v.type, location: v.location, unit: v.unit, per, worth, price: cash ? priceOf(v.price) : per && worth != null ? per * worth : null,
+    full: v.type === 'video' || v.full === '' ? null : num(v.full), prizeCost: v.type === 'video' ? null : priceOf(v.prizeCost), out: v.type === 'video' && v.out !== 'none' ? 'tickets' : v.out,
+    split: atStop && v.own === 'own' ? { pct: Number(v.pct) || 0, base: v.base } : null };
 }
 const priceOf = v => (v === '' || v == null ? null : Math.max(0, Number(v) || 0));
 
@@ -396,12 +521,14 @@ $('addProduct').addEventListener('click', () => form('Add product', [
   log(`Added product ${v.name} with ${q} in storage`, loc); await commit();
 }));
 
-$('addMachine').addEventListener('click', () => form('Add machine', machineFields(), 'Add', async v => {
+$('addMachine').addEventListener('click', () => addMachine());
+const addMachine = place => form(place ? `Add machine at ${stopOf(place).name}` : 'Add machine', machineFields(null, place), 'Add', async v => {
   const n = howMany(v);
   if (!n) return 'Enter how many machines to add.';
   if (n > MAX_ADD) return `You can add up to ${MAX_ADD} machines at a time.`;
   if (!v.name) return 'Give the machine a name.';
-  const many = n > 1, loc = v.loc || defaultLoc();
+  const many = n > 1, at = {}; setPlace(at, v.loc || defaultLoc());
+  const loc = at.locationId, setup = machineSetup(v);
   const names = many ? numberedNames(v.name, n) : [v.name];
   const lines = t => t.split('\n').map(x => x.trim());
   const swipers = many ? lines(v.swiperLines) : [v.swipers], serials = many ? lines(v.serialLines) : [v.serial];
@@ -412,13 +539,14 @@ $('addMachine').addEventListener('click', () => form('Add machine', machineField
     const clash = names.find(x => used.has(x.toLowerCase()));
     if (clash) return `There is already a machine named ${clash}. Try a different name or starting number.`;
   }
+  const boxes = names.map(() => v.type === 'locker' ? newBoxes(v.sizes) : []);
   names.forEach((name, i) => {
-    machines[uid()] = { name, type: v.type, locationId: loc, location: v.location, price: priceOf(v.price), stations: parseStations(swipers[i]), serial: serials[i] || '',
-      boxes: v.type === 'locker' ? newBoxes(v.boxNos, v.boxSize) : [], repairs: [], items: {}, created: Date.now() };
+    machines[uid()] = { name, ...setup, ...at, stations: parseStations(swipers[i]), serial: serials[i] || '', startIn: reading(v.startIn), startOut: reading(v.startOut),
+      boxes: boxes[i], repairs: [], items: {}, created: Date.now() };
   });
   clearFilters(); // so the new machines are visible
   log(many ? `Added ${n} machines (${typeName(v.type).toLowerCase()}): ${names[0]} to ${names[n - 1]}` : `Added ${typeName(v.type).toLowerCase()} ${v.name}`, loc); await commit();
-}));
+});
 
 // Puts one machine back to 0. what: 'stats', 'pull' (prizes to storage) or 'clear' (prizes written off).
 function resetMachine(mid, what) {
@@ -429,23 +557,26 @@ function resetMachine(mid, what) {
   log(`Reset ${m.name} (had ${had.plays} plays, ${money(had.money)}, ${had.wins} wins)${what === 'pull' ? '; prizes returned to storage' : what === 'clear' ? '; prizes inside written off' : ''}`, m.locationId);
 }
 function returnPrizes(m) { for (const [id, q] of Object.entries(inside(m))) products[id] = withStock(products[id], m.locationId, q); }
+const saveFirst = () => ({ id: 'save', label: "Save this month's report first?", options: [['no', 'No'], ['yes', 'Yes, save it as a spreadsheet']], value: 'no' });
 $('resetMany').addEventListener('click', () => {
-  const list = sorted(curMachines()), showLoc = cur === 'all' && multiLoc();
-  if (showLoc) list.sort((a, b) => byText(locName(a[1].locationId), locName(b[1].locationId)));
+  const list = sorted(curMachines()), showLoc = new Set(list.map(([, m]) => placeOf(m))).size > 1;
+  if (showLoc) list.sort((a, b) => byText(placeName(a[1]), placeName(b[1])));
   form('Reset machines', [
     { id: 'mids', type: 'checks', label: 'Which machines?', all: `All machines${cur === 'all' ? '' : ' at ' + locName(cur)} (${list.length})`,
-      items: list.map(([id, m]) => [id, m.name + (showLoc ? ` · ${locName(m.locationId)}` : '')]) },
+      items: list.map(([id, m]) => [id, m.name + (showLoc ? ` · ${placeName(m)}` : '')]) },
     { id: 'what', label: 'What should go back to 0?', options: [
       ['stats', 'Plays, money made and wins only'],
       ['pull', 'Plays, money, wins, and return prizes inside to storage'],
       ['clear', 'Plays, money, wins, and write off prizes inside'],
-    ], value: 'stats', hint: 'Past numbers stay in the Activity log. Repair logs are kept.' },
+    ], value: 'stats', hint: 'Reports and repair logs keep their past numbers.' },
+    saveFirst(),
   ], 'Reset', async v => {
     if (!v.mids.length) return 'Tick at least one machine.';
     const n = v.mids.reduce((s, id) => s + sumQty(inside(machines[id])), 0);
     const extra = !n || v.what === 'stats' ? '' : v.what === 'pull' ? ` The ${plural(n, 'prize')} inside go back to storage.` : ` The ${plural(n, 'prize')} inside are removed from inventory.`;
     const which = v.mids.length === 1 ? machines[v.mids[0]].name : v.mids.length === list.length ? `all ${list.length} machines` : `${v.mids.length} machines`;
     if (!await areYouSure(`Reset ${which} to 0?`, `Plays, money made and wins start over from now.${extra}`, `Yes, reset ${v.mids.length === 1 ? 'it' : v.mids.length}`)) return;
+    if (v.save === 'yes' && !await saveMonth()) return;
     for (const id of v.mids) resetMachine(id, v.what);
     await commit();
   });
@@ -459,9 +590,9 @@ $('addLoc').addEventListener('click', () => form('Add location', [{ id: 'name', 
 }));
 $('editLoc').addEventListener('click', () => {
   const id = cur, L = locations[id]; if (!L) return;
-  const used = Object.values(machines).some(m => m.locationId === id) || Object.values(products).some(p => num(p.stock?.[id]) > 0);
+  const used = Object.values(machines).some(m => m.locationId === id) || Object.values(routes).some(x => x.locationId === id) || Object.values(products).some(p => num(p.stock?.[id]) > 0);
   form(`Edit ${L.name}`, [{ id: 'name', label: 'Location name', value: L.name,
-      hint: used || !multiLoc() ? 'A location can be deleted once it has no machines or stock, and it is not the only one.' : '' },
+      hint: used || !multiLoc() ? 'A location can be deleted once it has no machines, stock or routes using it, and it is not the only one.' : '' },
     ...(!used && multiLoc() ? [{ id: 'del', label: 'Delete this location?', options: [['no', 'Keep it'], ['yes', 'Delete it']], value: 'no' }] : [])], 'Save', async v => {
     if (v.del === 'yes') {
       if (!await areYouSure(`Delete ${L.name}?`, 'This location has no machines or stock. It will be removed from the list.', 'Delete location')) return;
@@ -475,7 +606,7 @@ $('editLoc').addEventListener('click', () => {
 $('transfer').addEventListener('click', () => form('Move stock between locations', [
   { id: 'p', label: 'Product', options: sorted(products).map(([id, p]) => [id, p.name]) },
   { id: 'from', label: 'From', options: locOpts(), value: cur !== 'all' ? cur : undefined },
-  { id: 'to', label: 'To', options: locOpts(), value: locOpts().find(([id]) => id !== cur)?.[0] },
+  { id: 'to', label: 'To', options: locOpts(), value: locOpts().find(([id]) => id !== (cur !== 'all' ? cur : locOpts()[0][0]))?.[0] },
   { id: 'q', label: 'How many?', type: 'number' }], 'Move', async v => {
   const p = products[v.p], q = num(v.q);
   if (v.from === v.to) return 'Pick two different locations.';
@@ -487,7 +618,9 @@ $('transfer').addEventListener('click', () => form('Move stock between locations
 
 const recordWin = (mid, pid, q) => wins.push({ t: Date.now(), mid, pid, q, c: products[pid]?.cost ?? null });
 // Give wins that had no cost yet the one just entered. Wins that already have a cost keep it.
-function fillCosts(pid, cost) { if (cost != null) for (const w of wins) if (w.pid === pid && w.c == null) w.c = cost; }
+function fillCosts(pid, cost, mid) { if (cost != null) for (const w of wins) if (w.pid === pid && (!mid || w.mid === mid) && w.c == null) w.c = cost; }
+// When something happened on a day: now if it is today, otherwise noon that day.
+function dayTime(day) { if (day === today()) return Date.now(); const [y, mo, d] = day.split('-').map(Number); return new Date(y, mo - 1, d, 12).getTime(); }
 
 document.addEventListener('click', e => {
   const b = e.target.closest('button[data-a]'); if (!b) return;
@@ -559,13 +692,12 @@ document.addEventListener('click', e => {
     log(`Put ${q} × ${p.name} in ${where(m, bx)}`, ml); await commit();
   });
   if (a === 'addBoxes') form(`Add boxes to ${m.name}`, [
-    { id: 'nos', label: 'Box numbers', ph: 'e.g. 1-20  or  1, 2, 5' },
-    { id: 'size', label: 'Size', options: SIZES, value: 'small', hint: 'Different sizes? Add one size at a time.' }], 'Add boxes', async v => {
-    const add = newBoxes(v.nos, v.size);
-    if (!add.length) return 'Enter at least one box number.';
+    { id: 'sizes', type: 'sizes', first: nextBoxNo(m), label: 'Boxes to add', hint: 'They are numbered for you, and you can change the numbers.' }], 'Add boxes', async v => {
+    const add = newBoxes(v.sizes);
+    if (!add.length) return 'Enter how many boxes to add.';
     const dup = add.find(x => findBox(m, x.no)); if (dup) return `${m.name} already has a box ${dup.no}.`;
     m.boxes = [...(m.boxes || []), ...add];
-    log(`Added ${plural(add.length, v.size + ' box', v.size + ' boxes')} to ${m.name}: ${v.nos}`, ml); await commit();
+    log(`Added ${SIZES.map(([z]) => [z, add.filter(x => x.size === z)]).filter(([, l]) => l.length).map(([z, l]) => `${plural(l.length, z + ' box', z + ' boxes')} (${l.map(x => x.no).join(', ')})`).join(' and ')} to ${m.name}`, ml); await commit();
   });
   if (a === 'editBox') form(`Edit ${where(m, box)}`, [
     { id: 'no', label: 'Box number', value: box.no },
@@ -586,24 +718,27 @@ document.addEventListener('click', e => {
     { id: 'out', label: 'Since', type: 'date', value: today() },
     { id: 'note', label: "What's wrong? (optional)", ph: 'e.g. Claw is stuck' }], 'Mark out of order', async v => {
     if (!v.out) return 'Pick a date.';
-    m.repairs = [{ out: v.out, note: v.note, fixed: null, fixNote: '' }, ...(m.repairs || [])];
+    m.repairs = [{ id: uid(), out: v.out, note: v.note, fixed: null, fixNote: '' }, ...(m.repairs || [])];
     log(`${m.name} is out of order${v.note ? ': ' + v.note : ''}`, ml); await commit();
   });
   if (a === 'fixed') form(`${m.name} is fixed`, [
     { id: 'fixed', label: 'Fixed on', type: 'date', value: today() },
-    { id: 'note', label: 'What was done? (optional)', ph: 'e.g. Replaced the claw motor' }], 'Mark fixed', async v => {
+    { id: 'note', label: 'What was done? (optional)', ph: 'e.g. Replaced the claw motor' }, ...partsField(mid)], 'Mark fixed', async v => {
     const rep = openRepair(m);
     if (!v.fixed) return 'Pick a date.';
     if (v.fixed < rep.out) return `It went out of order on ${dayText(rep.out)}, so it can't be fixed before that.`;
+    const short = partsShort(v.used); if (short) return short;
     Object.assign(rep, { fixed: v.fixed, fixNote: v.note });
+    useParts(mid, v.used, rep, dayTime(v.fixed));
     log(`${m.name} is fixed${v.note ? ': ' + v.note : ''}`, ml); await commit();
   });
   if (a === 'repairs') form(`Repair log: ${m.name}`, [
-    { html: `<ul class="reps">${m.repairs.map(x => `<li><b>${esc(dayText(x.out))}</b> ${x.fixed ? `to <b>${esc(dayText(x.fixed))}</b>` : '<span class="low">still out of order</span>'}${x.note ? `<div>Problem: ${esc(x.note)}</div>` : ''}${x.fixNote ? `<div>Fix: ${esc(x.fixNote)}</div>` : ''}</li>`).join('')}</ul>` },
+    { html: `<ul class="reps">${m.repairs.map(x => `<li><b>${esc(dayText(x.out))}</b> ${x.fixed ? `to <b>${esc(dayText(x.fixed))}</b>` : '<span class="low">still out of order</span>'}${x.note ? `<div>Problem: ${esc(x.note)}</div>` : ''}${x.fixNote ? `<div>Fix: ${esc(x.fixNote)}</div>` : ''}${usedText(x) ? `<div>Parts: ${esc(usedText(x))}</div>` : ''}</li>`).join('')}</ul>` },
     { id: 'del', label: 'Added one by mistake?', options: [['', 'Keep them all'], ...m.repairs.map((x, i) => [String(i), `Delete ${dayText(x.out)}${x.note ? ': ' + x.note : ''}`])], value: '' }], 'Done', async v => {
     if (v.del === '') return;
     const gone = m.repairs[v.del];
-    if (!await areYouSure('Delete this repair?', `${dayText(gone.out)}${gone.note ? ': ' + gone.note : ''} will be removed from the repair log.`, 'Delete it')) return;
+    if (!await areYouSure('Delete this repair?', `${dayText(gone.out)}${gone.note ? ': ' + gone.note : ''} will be removed from the repair log.${usedText(gone) ? ' The parts it used go back on hand.' : ''}`, 'Delete it')) return;
+    returnParts(gone);
     m.repairs = m.repairs.filter(x => x !== gone); log(`Deleted a repair from ${m.name}`, ml); await commit();
   });
   if (a === 'unload') form(`Pull ${p.name} from ${where(m, box)}`, [{ id: 'q', label: `How many back to storage? (${num(h.items[pid])} inside)`, type: 'number', value: num(h.items[pid]) }], 'Move to storage', async v => {
@@ -652,7 +787,7 @@ document.addEventListener('click', e => {
       const typed = v.amt === '' ? null : Math.max(0, Number(v.amt) || 0);
       const amount = typed ?? total * (Number(m.price) || 0);
       const t = Date.now();
-      counts.forEach((c, i) => { if (c) plays.push({ t, mid, st: i, plays: c, amount: amount * c / total }); });
+      counts.forEach((c, i) => { if (c) plays.push({ t, mid, st: i, plays: c, amount: amount * c / total, owner: ownerCut(m, amount * c / total) }); });
       log(`Recorded ${total} plays (${money(amount)}) on ${m.name}`, ml); await commit();
     });
   }
@@ -662,10 +797,12 @@ document.addEventListener('click', e => {
       { id: 'what', label: 'What should go back to 0?', options: [
         ['stats', 'Plays, money made and wins only'],
         ...(n ? [['pull', `Plays, money, wins, and return the ${n} prizes inside to storage`], ['clear', `Plays, money, wins, and write off the ${n} prizes inside`]] : []),
-      ], value: 'stats', hint: 'Use this for a new month or a new prize. Past numbers stay in the Activity log.' },
+      ], value: 'stats', hint: 'Use this for a new month or a new prize. Reports keep past numbers.' },
+      saveFirst(),
     ], 'Reset', async v => {
       const extra = v.what === 'pull' ? ` The ${n} prizes inside go back to storage.` : v.what === 'clear' ? ` The ${n} prizes inside are removed from inventory.` : '';
       if (!await areYouSure(`Reset ${m.name} to 0?`, `Plays, money made and wins for this machine start over from now.${extra}`, 'Yes, reset')) return;
+      if (v.save === 'yes' && !await saveMonth()) return;
       resetMachine(mid, v.what); await commit();
     });
   }
@@ -674,50 +811,22 @@ document.addEventListener('click', e => {
     if (v.del === 'yes') {
       if (!await areYouSure(`Delete ${m.name}?`, 'The machine is removed and any prizes inside go back to storage. This cannot be undone.', 'Delete machine')) return;
       returnPrizes(m);
+      removed[mid] = { name: m.name, type: m.type, serial: m.serial, place: placeName(m), locationId: ml };
       delete machines[mid]; log(`Deleted machine ${m.name}; its prizes went back to storage`, ml); await commit(); return;
     }
     if (!v.name) return 'Give the machine a name.';
-    const nl = v.loc || ml, dropBoxes = v.type !== 'locker' && m.boxes?.length;
+    const setup = machineSetup(v), was = placeOf(m), at = {}, dropBoxes = v.type !== 'locker' && m.boxes?.length;
+    setPlace(at, v.loc || was);
     if (dropBoxes && !await areYouSure(`Change ${m.name} to ${typeName(v.type).toLowerCase()}?`, `Its ${plural(m.boxes.length, 'box', 'boxes')} will be removed. The prizes stay in the machine.`, 'Yes, change it')) return;
-    if (nl !== ml) {
-      const n = sumQty(inside(m));
-      if (n && !await areYouSure(`Move ${m.name} to ${locName(nl)}?`, `The ${n} prizes inside move with it and will count toward ${locName(nl)}.`, 'Yes, move it')) return;
-      log(`Moved ${m.name} from ${locName(ml)} to ${locName(nl)}`, nl);
+    if (placeOf(at) !== was) {
+      const n = sumQty(inside(m)), from = placeName(m);
+      if (n && !await areYouSure(`Move ${m.name} to ${placeName(at)}?`, `The ${n} prizes inside move with it.`, 'Yes, move it')) return;
+      log(`Moved ${m.name} from ${from} to ${placeName(at)}`, at.locationId);
     }
-    Object.assign(m, { name: v.name, type: v.type, locationId: nl, location: v.location, price: priceOf(v.price), stations: parseStations(v.swipers, m.stations), serial: v.serial });
+    Object.assign(m, { name: v.name, ...setup, ...at, stations: parseStations(v.swipers, m.stations), serial: v.serial });
+    if ('startIn' in v) Object.assign(m, { startIn: reading(v.startIn), startOut: reading(v.startOut) });
+    fillCosts(null, m.prizeCost, mid);
     if (dropBoxes) { m.items = inside(m); m.boxes = []; }
     await commit();
   });
 });
-
-// ---------- data ----------
-const note = t => { $('note').classList.toggle('hide', !t); $('noteText').textContent = t || ''; };
-function migrate(d) {
-  d.locations = d.locations || {};
-  if (!Object.keys(d.locations).length) d.locations.main = { name: 'Main location', created: Date.now() };
-  const first = Object.keys(d.locations)[0];
-  for (const p of Object.values(d.products || {})) {
-    if (!p.stock) { p.stock = { [first]: num(p.storage) }; delete p.storage; }
-  }
-  for (const m of Object.values(d.machines || {})) {
-    if (!m.type) m.type = 'single';
-    if (!Array.isArray(m.stations) || !m.stations.length) m.stations = [{ label: 'Player 1', swiper: '' }];
-    if (m.price === undefined) m.price = null;
-    if (!m.locationId || !d.locations[m.locationId]) m.locationId = first;
-    m.serial = m.serial || ''; m.boxes = m.boxes || []; m.repairs = m.repairs || [];
-  }
-  // Wins from before 1.4.0 have no cost saved, so use what the prize costs now.
-  for (const w of d.wins || []) if (w.c === undefined) w.c = d.products?.[w.pid]?.cost ?? null;
-  return d;
-}
-async function loadAll() {
-  try {
-    const d = migrate(JSON.parse(await window.store.load() || '{}'));
-    locations = d.locations; products = d.products || {}; machines = d.machines || {}; logRows = d.log || []; wins = d.wins || []; plays = d.plays || [];
-    if (cur !== 'all' && !locations[cur]) cur = 'all';
-    render(); note('');
-  } catch (e) { note('Could not read your inventory file: ' + (e?.message || e)); }
-}
-window.store.onReload(loadAll);
-loadAll();
-}

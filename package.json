@@ -1,6 +1,6 @@
 {
   "name": "crane-inventory",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Claw & Order: inventory and store management for crane machines",
   "main": "main.js",
   "scripts": {
@@ -102,5 +102,8 @@
     "url": "https://github.com/the-elite01/claw-and-order.git"
   },
   "homepage": "https://github.com/the-elite01/claw-and-order-downloads",
-  "desktopName": "claw-and-order.desktop"
+  "desktopName": "claw-and-order.desktop",
+  "dependencies": {
+    "fflate": "^0.8.4"
+  }
 }
